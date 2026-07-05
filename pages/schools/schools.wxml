@@ -1,0 +1,37 @@
+<view class="page">
+  <view class="section" style="margin-top: 0;">
+    <view class="input">搜索学校、负责人、区域</view>
+  </view>
+
+  <view class="section">
+    <scroll-view scroll-x="true" class="filter-scroll">
+      <view class="filter-row">
+        <view
+          wx:for="{{filters}}"
+          wx:key="*this"
+          class="filter-chip {{activeFilter === item ? 'filter-chip-active' : ''}}"
+          data-value="{{item}}"
+          bindtap="setFilter"
+        >{{item}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="section">
+    <view class="card" wx:for="{{schools}}" wx:key="id" bindtap="openSchool" data-id="{{item.id}}">
+      <view class="row">
+        <view>
+          <view class="card-title">{{item.name}}</view>
+          <view class="muted">{{item.area}} · {{item.stage}} · {{item.manager}}</view>
+        </view>
+        <view class="tag tag-{{item.health}}">{{item.healthText}}</view>
+      </view>
+      <view class="school-metrics">
+        <view>扫描 {{item.scanRate}}%</view>
+        <view>讲评 {{item.lectureRate}}%</view>
+        <view>服务 {{item.serviceCount}} 次</view>
+      </view>
+    </view>
+  </view>
+</view>
+

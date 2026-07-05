@@ -1,0 +1,26 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">{{user.name}}</view>
+    <view class="hero-subtitle">{{user.roleName}} · {{user.orgName}}</view>
+  </view>
+
+  <view class="section">
+    <view class="grid-4">
+      <view class="metric" wx:for="{{stats}}" wx:key="label">
+        <view class="metric-value">{{item.value}}</view>
+        <view class="metric-label">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">常用入口</view>
+    <view class="card">
+      <view class="list-item row" wx:for="{{entries}}" wx:key="*this" bindtap="openKnowledge" data-name="{{item}}">
+        <view>{{item}}</view>
+        <view class="muted">进入</view>
+      </view>
+    </view>
+  </view>
+</view>
+

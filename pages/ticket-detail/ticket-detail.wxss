@@ -1,0 +1,36 @@
+.priority {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 8rpx;
+  color: #ffffff;
+  background: #1f2a33;
+  text-align: center;
+  line-height: 64rpx;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.step-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8rpx;
+}
+
+.step {
+  min-height: 64rpx;
+  border: 1rpx solid #dce4e8;
+  border-radius: 8rpx;
+  background: #ffffff;
+  color: #73808a;
+  text-align: center;
+  line-height: 64rpx;
+  font-size: 22rpx;
+}
+
+.step.active {
+  border-color: #0f6b63;
+  background: #e7f4f1;
+  color: #0f6b63;
+  font-weight: 700;
+}
+

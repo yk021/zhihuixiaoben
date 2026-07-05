@@ -1,0 +1,30 @@
+<view class="page">
+  <view class="section" style="margin-top: 0;">
+    <view class="filter-row">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="*this"
+        class="filter-chip {{activeTab === item ? 'filter-chip-active' : ''}}"
+        data-value="{{item}}"
+        bindtap="setTab"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="card" wx:for="{{tickets}}" wx:key="id" bindtap="openTicket" data-id="{{item.id}}">
+      <view class="row">
+        <view style="flex: 1;">
+          <view class="card-title">{{item.title}}</view>
+          <view class="muted">{{item.schoolName}} · {{item.no}}</view>
+        </view>
+        <view class="priority">{{item.priority}}</view>
+      </view>
+      <view class="ticket-footer">
+        <view class="tag {{item.slaStatus === 'overdue' ? 'tag-red' : item.slaStatus === 'warning' ? 'tag-yellow' : 'tag-green'}}">{{item.dueText}}</view>
+        <view class="muted">{{item.status}} · {{item.owner}}</view>
+      </view>
+    </view>
+  </view>
+</view>
+

@@ -1,0 +1,60 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">{{school.name}}</view>
+    <view class="hero-subtitle">{{school.area}} · {{school.stage}} · 驻校 {{school.manager}}</view>
+  </view>
+
+  <view class="section">
+    <view class="row card">
+      <view>
+        <view class="muted">学校健康度</view>
+        <view class="card-title">{{school.healthText}}</view>
+      </view>
+      <view class="tag tag-{{school.health}}">{{school.healthText}}</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="grid-4">
+      <view class="metric" wx:for="{{metrics}}" wx:key="label">
+        <view class="metric-value">{{item.value}}</view>
+        <view class="metric-label">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="grid-2">
+      <view class="btn" bindtap="createService">新建服务记录</view>
+      <view class="btn btn-secondary" bindtap="assessHealth">健康度评估</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">在办工单</view>
+    <view class="card" wx:if="{{tickets.length === 0}}">
+      <view class="muted">暂无在办工单</view>
+    </view>
+    <view class="card" wx:for="{{tickets}}" wx:key="id" bindtap="openTicket" data-id="{{item.id}}">
+      <view class="row">
+        <view>
+          <view class="card-title">{{item.title}}</view>
+          <view class="muted">{{item.priority}} · {{item.status}} · {{item.owner}}</view>
+        </view>
+        <view class="tag {{item.slaStatus === 'overdue' ? 'tag-red' : item.slaStatus === 'warning' ? 'tag-yellow' : 'tag-green'}}">{{item.dueText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">近期服务时间线</view>
+    <view class="card">
+      <view class="list-item" wx:for="{{timeline}}" wx:key="id">
+        <view class="card-title">{{item.title}}</view>
+        <view class="muted">{{item.type}} · {{item.due}} · {{item.status}}</view>
+      </view>
+      <view wx:if="{{timeline.length === 0}}" class="muted">暂无近期记录</view>
+    </view>
+  </view>
+</view>
+

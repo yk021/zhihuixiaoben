@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>豫慧学智慧校本运营小程序 UI 设计稿</title>
+  <style>
+    :root {
+      --ink: #1f2a33;
+      --muted: #73808a;
+      --line: #dfe7eb;
+      --soft: #f4f7f8;
+      --panel: #ffffff;
+      --primary: #0f6b63;
+      --primary-2: #e4f3f0;
+      --blue: #226aa8;
+      --blue-soft: #e3f0fb;
+      --amber: #a66a00;
+      --amber-soft: #fff1cc;
+      --red: #a92929;
+      --red-soft: #ffe2df;
+      --green: #087443;
+      --green-soft: #e1f5e9;
+      --shadow: 0 18px 44px rgba(31, 42, 51, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #eef3f5;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    .cover {
+      padding: 48px 40px 24px;
+      background: linear-gradient(180deg, #ffffff 0%, #eef3f5 100%);
+    }
+
+    .cover-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: end;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 42px;
+      line-height: 1.12;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin-top: 16px;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.65;
+    }
+
+    .meta-panel {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: var(--shadow);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 10px 0;
+      border-bottom: 1px solid #edf1f3;
+      font-size: 14px;
+    }
+
+    .meta-row:last-child {
+      border-bottom: 0;
+    }
+
+    .meta-row span:first-child {
+      color: var(--muted);
+    }
+
+    .tokens {
+      max-width: 1180px;
+      margin: 26px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+    }
+
+    .token-card {
+      min-height: 128px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .token-card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .token-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid rgba(31, 42, 51, 0.08);
+    }
+
+    .board {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 34px 28px 60px;
+    }
+
+    .board-title {
+      margin: 10px 12px 24px;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .screens {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 34px;
+      align-items: start;
+    }
+
+    .screen-wrap {
+      min-width: 0;
+    }
+
+    .screen-caption {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .screen-note {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .phone {
+      width: 330px;
+      height: 714px;
+      overflow: hidden;
+      border: 10px solid #18232c;
+      border-radius: 34px;
+      background: var(--soft);
+      box-shadow: var(--shadow);
+    }
+
+    .status {
+      height: 28px;
+      padding: 8px 18px 0;
+      background: var(--primary);
+      color: rgba(255, 255, 255, 0.92);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      line-height: 1;
+    }
+
+    .nav {
+      height: 52px;
+      padding: 0 18px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .content {
+      height: 565px;
+      overflow: hidden;
+      padding: 14px;
+    }
+
+    .tabbar {
+      height: 49px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .tab.active {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .tab-icon {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid currentColor;
+      border-radius: 5px;
+      position: relative;
+    }
+
+    .tab-icon.round {
+      border-radius: 50%;
+    }
+
+    .tab-icon.line::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 7px;
+      height: 2px;
+      background: currentColor;
+    }
+
+    .hero-card {
+      padding: 16px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .hero-card .small {
+      margin-top: 5px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .hero-heading {
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 850;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .metric {
+      min-height: 69px;
+      padding: 10px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--primary);
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.25;
+    }
+
+    .section-head {
+      margin: 16px 2px 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 850;
+    }
+
+    .more {
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .quick {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .quick-item {
+      min-height: 75px;
+      padding: 9px 6px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .mini-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-2);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .card {
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      margin-bottom: 9px;
+    }
+
+    .card-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      line-height: 1.35;
+      font-weight: 850;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .tag {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 22px;
+      padding: 0 8px;
+      border-radius: 7px;
+      font-size: 10px;
+      font-weight: 850;
+    }
+
+    .tag.green {
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .tag.yellow {
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .tag.red {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .tag.blue {
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .search {
+      height: 40px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0;
+      overflow: hidden;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #40505c;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .chip.active {
+      color: #fff;
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+
+    .school-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 11px;
+      color: #40505c;
+    }
+
+    .two-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .button {
+      height: 42px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .button.secondary {
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      background: #fff;
+    }
+
+    .button .button-icon {
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid currentColor;
+      border-radius: 5px;
+    }
+
+    .priority {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .ticket-foot {
+      margin-top: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .step {
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .step.active {
+      border-color: var(--primary);
+      background: var(--primary-2);
+      color: var(--primary);
+    }
+
+    .form-field {
+      margin-bottom: 12px;
+    }
+
+    .label {
+      margin: 0 0 6px;
+      color: #40505c;
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .control {
+      min-height: 42px;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .control.large {
+      min-height: 80px;
+      color: var(--muted);
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .score {
+      color: var(--primary);
+      font-size: 28px;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .bar {
+      margin-top: 10px;
+      height: 8px;
+      border-radius: 8px;
+      background: #edf1f3;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: 8px;
+      background: var(--primary);
+    }
+
+    .report-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .tiny-stat {
+      padding: 8px;
+      border-radius: 8px;
+      background: #f6f9fa;
+      text-align: center;
+    }
+
+    .tiny-stat strong {
+      display: block;
+      color: var(--primary);
+      font-size: 17px;
+      line-height: 1.1;
+    }
+
+    .tiny-stat span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .design-footer {
+      max-width: 1180px;
+      margin: 0 auto 48px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 860px) {
+      .cover {
+        padding: 32px 18px 16px;
+      }
+
+      .cover-inner,
+      .tokens {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 32px;
+      }
+
+      .board {
+        padding: 24px 14px 42px;
+      }
+
+      .screens {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+
+      .screen-wrap {
+        width: 330px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="cover">
+    <div class="cover-inner">
+      <div>
+        <h1>豫慧学智慧校本运营小程序 UI 设计稿</h1>
+        <p class="subtitle">面向驻校服务经理、区域项目经理和校方管理者的移动端运营工具。设计重点是现场执行效率、风险识别、SLA 闭环和学校应用健康度，而不是展示型页面。</p>
+      </div>
+      <div class="meta-panel">
+        <div class="meta-row"><span>版本</span><strong>UI V0.1</strong></div>
+        <div class="meta-row"><span>画板尺寸</span><strong>330 × 714 手机稿</strong></div>
+        <div class="meta-row"><span>页面数量</span><strong>8 张核心页面</strong></div>
+        <div class="meta-row"><span>设计日期</span><strong>2026-07-04</strong></div>
+      </div>
+    </div>
+    <div class="tokens">
+      <section class="token-card">
+        <h2>视觉定位</h2>
+        <p>安静、清晰、可扫描。以运营工具的效率为优先，减少装饰，突出状态、风险和下一步动作。</p>
+      </section>
+      <section class="token-card">
+        <h2>色彩系统</h2>
+        <p>主色承载品牌和关键动作；蓝色用于信息，黄色用于预警，红色用于危险，绿色用于健康状态。</p>
+        <div class="swatches">
+          <div class="swatch" style="background:#0f6b63"></div>
+          <div class="swatch" style="background:#226aa8"></div>
+          <div class="swatch" style="background:#a66a00"></div>
+          <div class="swatch" style="background:#a92929"></div>
+          <div class="swatch" style="background:#087443"></div>
+        </div>
+      </section>
+      <section class="token-card">
+        <h2>组件规范</h2>
+        <p>卡片半径 8px；按钮高度 42px；标签用于状态表达；指标卡固定高度，避免数据变化导致布局跳动。</p>
+      </section>
+    </div>
+  </header>
+
+  <main class="board">
+    <div class="board-title">核心页面</div>
+    <section class="screens">
+      <article class="screen-wrap">
+        <h3 class="screen-caption">01 工作台</h3>
+        <p class="screen-note">驻校服务经理打开后的第一屏，优先看风险、待办和快捷动作。</p>
+        <div class="phone">
+          <div class="status"><span>09:41</span><span>5G 100%</span></div>
+          <div class="nav"><span>运营工作台</span><div class="nav-actions"><span class="dot-btn">+</span><span class="dot-btn">·</span></div></div>
+          <div class="content">
+            <div class="hero-card">
+              <div class="hero-heading">张明，今天先看风险</div>
+              <div class="small">驻校服务经理 · 郑州一区 · 负责 3 所学校</div>
+            </div>
+            <div class="metric-grid">
+              <div class="metric"><strong>2</strong><span>待处理工单</span></div>
+              <div class="metric"><strong>1</strong><span>SLA 风险</span></div>
+              <div class="metric"><strong>2</strong><span>预警学校</span></div>
+              <div class="metric"><strong>3</strong><span>今日待办</span></div>
+            </div>
+            <div class="section-head"><span>快捷动作</span></div>
+            <div class="quick">
+              <div class="quick-item"><span class="mini-icon">单</span><span>建工单</span></div>
+              <div class="quick-item"><span class="mini-icon">服</span><span>记服务</span></div>
+              <div class="quick-item"><span class="mini-icon">巡</span><span>巡检</span></div>
+              <div class="quick-item"><span class="mini-icon">业</span><span>作业</span></div>
+            </div>
+            <div class="section-head"><span>预警学校</span><span class="more">看工单</span></div>
+            <div class="card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">郑州市第十八中学</div>
+                  <div class="muted">成长期 · 负责人 张明</div>
+                </div>
+                <span class="tag yellow">预警</span>
+              </div>
+              <div class="muted" style="margin-top:9px">错题重练率连续两周低于阶段目标</div>
+            </div>
+            <div class="card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">开封祥符高级中学</div>
+                  <div class="muted">成熟期 · 负责人 周宇</div>
+                </div>
+                <span class="tag red">危险</span>
+              </div>
+              <div class="muted" style="margin-top:9px">平台日活下降 24%，教师反馈减少</div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab active"><span class="tab-icon"></span><span>工作台</span></div>
+            <div class="tab"><span class="tab-icon"></span><span>学校</span></div>
+            <div class="tab"><span class="tab-icon line"></span><span>工单</span></div>
+            <div class="tab"><span class="tab-icon"></span><span>报告</span></div>
+            <div class="tab"><span class="tab-icon round"></span><span>我的</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-wrap">
+        <h3 class="screen-caption">02 学校列表</h3>
+        <p class="screen-note">按照项目阶段、健康度和负责人快速定位学校，辅助区域项目经理巡检。</p>
+        <div class="phone">
+          <div class="status"><span>09:41</span><span>5G 100%</span></div>
+          <div class="nav"><span>学校</span><div class="nav-actions"><span class="dot-btn">+</span><span class="dot-btn">·</span></div></div>
+          <div class="content">
+            <div class="search">搜索学校、负责人、区域</div>
+            <div class="chips">
+              <span class="chip active">全部</span><span class="chip">交付期</span><span class="chip">成长期</span><span class="chip">成熟期</span><span class="chip">预警</span>
+            </div>
+            <div class="card">
+              <div class="card-row">
+                <div><div class="card-title">郑州市第十八中学</div><div class="muted">郑州一区 · 成长期 · 张明</div></div>
+                <span class="tag yellow">预警</span>
+              </div>
+              <div class="school-stats"><span>扫描 72%</span><span>讲评 61%</span><span>服务 24 次</span></div>
+            </div>
+            <div class="card">
+              <div class="card-row">
+                <div><div class="card-title">兰考第二高级中学</div><div class="muted">兰考县 · 交付期 · 李娜</div></div>
+                <span class="tag green">健康</span>
+              </div>
+              <div class="school-stats"><span>扫描 64%</span><span>讲评 56%</span><span>服务 18 次</span></div>
+            </div>
+            <div class="card">
+              <div class="card-row">
+                <div><div class="card-title">开封祥符高级中学</div><div class="muted">祥符区 · 成熟期 · 周宇</div></div>
+                <span class="tag red">危险</span>
+              </div>
+              <div class="school-stats"><span>扫描 58%</span><span>讲评 46%</span><span>服务 31 次</span></div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab"><span class="tab-icon"></span><span>工作台</span></div>
+            <div class="tab active"><span class="tab-icon"></span><span>学校</span></div>
+            <div class="tab"><span class="tab-icon line"></span><span>工单</span></div>
+            <div class="tab"><span class="tab-icon"></span><span>报告</span></div>
+            <div class="tab"><span class="tab-icon round"></span><span>我的</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-wrap">
+        <h3 class="screen-caption">03 学校详情</h3>
+        <p class="screen-note">单校运营总览，沉淀健康度、指标、在办工单和近期服务时间线。</p>
+        <div class="phone">
+          <div class="status"><span>09:41</span><span>5G 100%</span></div>
+          <div class="nav"><span>学校详情</span><div class="nav-actions"><span class="dot-btn">↗</span><span class="dot-btn">·</span></div></div>
+          <div class="content">
+            <div class="hero-card">
+              <div class="hero-heading">郑州市第十八中学</div>
+              <div class="small">郑州一区 · 成长期 · 驻校 张明</div>
+            </div>
+            <div class="metric-grid">
+              <div class="metric"><strong>68%</strong><span>日活跃</span></div>
+              <div class="metric"><strong>72%</strong><span>扫描率</span></div>
+              <div class="metric"><strong>61%</strong><span>讲评率</span></div>
+              <div class="metric"><strong>38%</strong><span>重练率</span></div>
+            </div>
+            <div class="two-actions">
+              <div class="button"><span class="button-icon"></span>新建服务</div>
+              <div class="button secondary"><span class="button-icon"></span>健康评估</div>
+            </div>
+            <div class="section-head"><span>在办工单</span><span class="more">全部</span></div>
+            <div class="card">
+              <div class="card-row">
+                <div><div class="card-title">扫描仪批量识别失败</div><div class="muted">P2 · 处理中 · 张明</div></div>
+                <span class="tag yellow">剩 1小时20分</span>
+              </div>
+            </div>
+            <div class="section-head"><span>近期服务时间线</span></div>
+            <div class="card">
+              <div class="card-title">扫描仪晨检</div>
+              <div class="muted">巡检 · 08:30 · 已完成</div>
+            </div>
+            <div class="card">
+              <div class="card-title">九年级数学组数据分析</div>
+              <div class="muted">数据运营 · 昨日 16:20 · 已提交</div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab"><span class="tab-icon"></span><span>工作台</span></div>
+            <div class="tab active"><span class="tab-icon"></span><span>学校</span></div>
+            <div class="tab"><span class="tab-icon line"></span><span>工单</span></div>
+            <div class="tab"><span class="tab-icon"></span><span>报告</span></div>
+            <div class="tab"><span class="tab-icon round"></span><span>我的</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-wrap">
+        <h3 class="screen-caption">04 工单列表</h3>
+        <p class="screen-note">突出 P 级、SLA 剩余时间和处理状态，让超时风险不埋在列表里。</p>
+        <div class="phone">
+          <div class="status"><span>09:41</span><span>5G 100%</span></div>
+          <div class="nav"><span>工单</span><div class="nav-actions"><span class="dot-btn">+</span><span class="dot-btn">·</span></div></div>
+          <div class="content">
+            <div class="chips">
+              <span class="chip active">全部</span><span class="chip">待受理</span><span class="chip">处理中</span><span class="chip">已超时</span>
+            </div>
+            <div class="card">
+              <div class="card-row">
+                <div><div class="card-title">扫描仪批量识别失败</div><div class="muted">郑州市第十八中学 · TK20260704001</div></div>
+                <div class="priority">P2</div>
+              </div>
+              <div class="ticket-foot"><span class="tag yellow">剩余 1小时20分</span><span class="muted">处理中 · 张明</span></div>
+            </div>
+            <div class="card">
+              <div class="card-row">
+                <div><div class="card-title">教师端讲评报告加载慢</div><div class="muted">开封祥符高级中学 · TK20260704002</div></div>
+                <div class="priority">P3</div>
+              </div>
+              <div class="ticket-foot"><span class="tag red">已超时 18分</span><span class="muted">待受理 · 周宇</span></div>
+            </div>
+            <div class="card">
+              <div class="card-row">
+                <div><div class="card-title">新增班级账号权限确认</div><div class="muted">兰考第二高级中学 · TK20260703007</div></div>
+                <div class="priority">P4</div>
+              </div>
+              <div class="ticket-foot"><span class="tag green">按时关闭</span><span class="muted">已关闭 · 李娜</span></div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab"><span class="tab-icon"></span><span>工作台</span></div>
+            <div class="tab"><span class="tab-icon"></span><span>学校</span></div>
+            <div class="tab active"><span class="tab-icon line"></span><span>工单</span></div>
+            <div class="tab"><span class="tab-icon"></span><span>报告</span></div>
+            <div class="tab"><span class="tab-icon round"></span><span>我的</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-wrap">
+        <h3 class="screen-caption">05 工单详情</h3>
+        <p class="screen-note">工单详情强调处理流程和知识库入口，方便现场边排障边沉淀。</p>
+        <div class="phone">
+          <div class="status"><span>09:41</span><span>5G 100%</span></div>
+          <div class="nav"><span>工单详情</span><div class="nav-actions"><span class="dot-btn">↗</span><span class="dot-btn">·</span></div></div>
+          <div class="content">
+            <div class="card">
+              <div class="card-row">
+                <div><div class="card-title">扫描仪批量识别失败</div><div class="muted">郑州市第十八中学 · TK20260704001</div></div>
+                <div class="priority">P2</div>
+              </div>
+              <div style="margin-top:10px"><span class="tag yellow">剩余 1小时20分</span></div>
+            </div>
+            <div class="section-head"><span>问题描述</span></div>
+            <div class="card">
+              <div class="muted" style="color:#1f2a33">九年级数学作业扫描后部分答题卡识别失败，影响上午讲评。</div>
+              <div class="muted" style="margin-top:8px">提交人：九年级数学组 · 09:18</div>
+            </div>
+            <div class="section-head"><span>处理流程</span></div>
+            <div class="steps">
+              <div class="step active">受理</div><div class="step active">诊断</div><div class="step">处理</div><div class="step">验证</div><div class="step">关闭</div>
+            </div>
+            <div class="section-head"><span>处理记录</span></div>
+            <div class="card"><div class="card-title">09:20 · 张明</div><div class="muted">已响应，正在现场排查扫描参数</div></div>
+            <div class="card"><div class="card-title">09:42 · 张明</div><div class="muted">确认纸张定位偏移，已重新校准设备</div></div>
+            <div class="two-actions">
+              <div class="button">更新进展</div>
+              <div class="button secondary">查知识库</div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab"><span class="tab-icon"></span><span>工作台</span></div>
+            <div class="tab"><span class="tab-icon"></span><span>学校</span></div>
+            <div class="tab active"><span class="tab-icon line"></span><span>工单</span></div>
+            <div class="tab"><span class="tab-icon"></span><span>报告</span></div>
+            <div class="tab"><span class="tab-icon round"></span><span>我的</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-wrap">
+        <h3 class="screen-caption">06 新建服务记录</h3>
+        <p class="screen-note">表单减少自由输入，优先用选择器和结构化字段，降低驻校人员记录成本。</p>
+        <div class="phone">
+          <div class="status"><span>09:41</span><span>5G 100%</span></div>
+          <div class="nav"><span>新建服务记录</span><div class="nav-actions"><span class="dot-btn">·</span></div></div>
+          <div class="content">
+            <div class="card">
+              <div class="form-field"><div class="label">学校</div><div class="control">郑州市第十八中学</div></div>
+              <div class="form-field"><div class="label">服务类型</div><div class="control">数据分析</div></div>
+              <div class="form-field"><div class="label">服务对象</div><div class="control">一线教师</div></div>
+              <div class="form-field"><div class="label">服务内容</div><div class="control large">记录本次服务动作、对象和关键过程</div></div>
+              <div class="form-field"><div class="label">服务结果</div><div class="control large">记录结果、问题是否解决、数据变化等</div></div>
+              <div class="form-field"><div class="label">后续待办</div><div class="control">周五前完成补训</div></div>
+            </div>
+            <div class="button">提交服务记录</div>
+          </div>
+          <div class="tabbar">
+            <div class="tab active"><span class="tab-icon"></span><span>工作台</span></div>
+            <div class="tab"><span class="tab-icon"></span><span>学校</span></div>
+            <div class="tab"><span class="tab-icon line"></span><span>工单</span></div>
+            <div class="tab"><span class="tab-icon"></span><span>报告</span></div>
+            <div class="tab"><span class="tab-icon round"></span><span>我的</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-wrap">
+        <h3 class="screen-caption">07 健康度评估</h3>
+        <p class="screen-note">以四维评分形成绿色、黄色、红色结论，黄色和红色自动推动干预计划。</p>
+        <div class="phone">
+          <div class="status"><span>09:41</span><span>5G 100%</span></div>
+          <div class="nav"><span>健康度评估</span><div class="nav-actions"><span class="dot-btn">·</span></div></div>
+          <div class="content">
+            <div class="hero-card">
+              <div class="hero-heading">郑州市第十八中学</div>
+              <div class="small">2026-07 健康度评估</div>
+            </div>
+            <div class="card">
+              <div class="score-row"><div><div class="card-title">应用深度</div><div class="muted">数据分析、讲评、重练、个性化指导</div></div><div class="score">72</div></div>
+              <div class="bar"><span style="width:72%"></span></div>
+            </div>
+            <div class="card">
+              <div class="score-row"><div><div class="card-title">应用广度</div><div class="muted">教师、班级、学科覆盖范围</div></div><div class="score">68</div></div>
+              <div class="bar"><span style="width:68%"></span></div>
+            </div>
+            <div class="card">
+              <div class="score-row"><div><div class="card-title">应用效果</div><div class="muted">成绩变化、效率变化、管理改善</div></div><div class="score">64</div></div>
+              <div class="bar"><span style="width:64%"></span></div>
+            </div>
+            <div class="card">
+              <div class="card-row"><div><div class="muted">系统结论</div><div class="card-title">黄色预警</div></div><span class="tag yellow">需干预</span></div>
+            </div>
+            <div class="button">保存评估</div>
+          </div>
+          <div class="tabbar">
+            <div class="tab"><span class="tab-icon"></span><span>工作台</span></div>
+            <div class="tab active"><span class="tab-icon"></span><span>学校</span></div>
+            <div class="tab"><span class="tab-icon line"></span><span>工单</span></div>
+            <div class="tab"><span class="tab-icon"></span><span>报告</span></div>
+            <div class="tab"><span class="tab-icon round"></span><span>我的</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-wrap">
+        <h3 class="screen-caption">08 报告</h3>
+        <p class="screen-note">服务报告用状态区分草稿、待审核和已发布，支持给校方展示服务价值。</p>
+        <div class="phone">
+          <div class="status"><span>09:41</span><span>5G 100%</span></div>
+          <div class="nav"><span>报告</span><div class="nav-actions"><span class="dot-btn">+</span><span class="dot-btn">·</span></div></div>
+          <div class="content">
+            <div class="card">
+              <div class="card-row">
+                <div><div class="card-title">郑州市第十八中学 6月服务报告</div><div class="muted">月度服务报告 · 2026-06</div></div>
+                <span class="tag yellow">待审核</span>
+              </div>
+              <div class="report-summary">
+                <div class="tiny-stat"><strong>24</strong><span>服务次数</span></div>
+                <div class="tiny-stat"><strong>11</strong><span>工单</span></div>
+                <div class="tiny-stat"><strong>93%</strong><span>SLA</span></div>
+              </div>
+              <div class="muted">错题重练率低于阶段目标，建议安排专项补训。</div>
+            </div>
+            <div class="card">
+              <div class="card-row">
+                <div><div class="card-title">兰考第二高级中学 交付期周报</div><div class="muted">服务周报 · 06/24 - 06/30</div></div>
+                <span class="tag green">已发布</span>
+              </div>
+              <div class="muted" style="margin-top:10px">完成上线培训 3 场，教师覆盖率 92%。</div>
+            </div>
+            <div class="card">
+              <div class="card-row">
+                <div><div class="card-title">开封祥符高级中学 二季度业务回顾</div><div class="muted">季度业务回顾 · Q2</div></div>
+                <span class="tag blue">草稿</span>
+              </div>
+              <div class="muted" style="margin-top:10px">应用深度不足，建议启动专项干预计划。</div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab"><span class="tab-icon"></span><span>工作台</span></div>
+            <div class="tab"><span class="tab-icon"></span><span>学校</span></div>
+            <div class="tab"><span class="tab-icon line"></span><span>工单</span></div>
+            <div class="tab active"><span class="tab-icon"></span><span>报告</span></div>
+            <div class="tab"><span class="tab-icon round"></span><span>我的</span></div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="design-footer">
+    交付说明：这份 HTML 是静态 UI 设计稿，用于确认视觉方向、信息层级和核心页面布局。小程序工程里的 WXSS 可以继续向这份稿靠拢；后续若要做可点击高保真原型，可以在此基础上补页面跳转和状态切换。
+  </footer>
+</body>
+</html>

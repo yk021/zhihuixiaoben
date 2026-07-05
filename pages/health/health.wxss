@@ -1,0 +1,20 @@
+.score {
+  color: #0f6b63;
+  font-size: 44rpx;
+  font-weight: 800;
+}
+
+.bar {
+  height: 14rpx;
+  margin-top: 18rpx;
+  border-radius: 8rpx;
+  background: #edf1f3;
+  overflow: hidden;
+}
+
+.bar-inner {
+  height: 100%;
+  border-radius: 8rpx;
+  background: #0f6b63;
+}
+

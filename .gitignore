@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+miniprogram_npm/
+dist/
+coverage/
+.env
+.env.*
+*.log
+*.tmp
+*.swp
+project.private.config.json

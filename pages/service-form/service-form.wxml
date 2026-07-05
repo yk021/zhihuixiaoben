@@ -1,0 +1,32 @@
+<view class="page">
+  <view class="card">
+    <view class="form-label">学校</view>
+    <picker range="{{schools}}" value="{{schoolIndex}}" bindchange="onPickSchool">
+      <view class="picker-box">{{schools[schoolIndex]}}</view>
+    </picker>
+
+    <view class="form-label">服务类型</view>
+    <picker range="{{types}}" value="{{typeIndex}}" bindchange="onPickType">
+      <view class="picker-box">{{types[typeIndex]}}</view>
+    </picker>
+
+    <view class="form-label">服务对象</view>
+    <picker range="{{targets}}" value="{{targetIndex}}" bindchange="onPickTarget">
+      <view class="picker-box">{{targets[targetIndex]}}</view>
+    </picker>
+
+    <view class="form-label">服务内容</view>
+    <textarea class="textarea" placeholder="记录本次服务动作、对象和关键过程" />
+
+    <view class="form-label">服务结果</view>
+    <textarea class="textarea" placeholder="记录结果、问题是否解决、数据变化等" />
+
+    <view class="form-label">后续待办</view>
+    <input class="input" placeholder="例如：周五前完成补训" />
+  </view>
+
+  <view class="section">
+    <view class="btn" bindtap="submit">提交服务记录</view>
+  </view>
+</view>
+

@@ -1,0 +1,41 @@
+.filter-row {
+  display: flex;
+  gap: 12rpx;
+  overflow: hidden;
+}
+
+.filter-chip {
+  flex: 0 0 auto;
+  padding: 14rpx 20rpx;
+  border: 1rpx solid #dce4e8;
+  border-radius: 8rpx;
+  background: #ffffff;
+  color: #40505c;
+  font-size: 24rpx;
+}
+
+.filter-chip-active {
+  color: #ffffff;
+  border-color: #0f6b63;
+  background: #0f6b63;
+}
+
+.priority {
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 8rpx;
+  color: #ffffff;
+  background: #1f2a33;
+  text-align: center;
+  line-height: 58rpx;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.ticket-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20rpx;
+}
+

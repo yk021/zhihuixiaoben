@@ -1,0 +1,68 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">{{user.name}}，今天先看风险</view>
+    <view class="hero-subtitle">{{user.roleName}} · {{user.orgName}} · 负责 {{user.schoolCount}} 所学校</view>
+  </view>
+
+  <view class="section">
+    <view class="grid-4">
+      <view class="metric" wx:for="{{metrics}}" wx:key="label">
+        <view class="metric-value">{{item.value}}</view>
+        <view class="metric-label">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">快捷动作</view>
+    <view class="quick-grid">
+      <view class="quick-action" wx:for="{{actions}}" wx:key="key" bindtap="handleAction" data-key="{{item.key}}">
+        <view class="quick-icon">{{item.icon}}</view>
+        <view class="quick-label">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">
+      <text>预警学校</text>
+      <text class="section-more" bindtap="openTicket">看工单</text>
+    </view>
+    <view class="card" wx:for="{{warningSchools}}" wx:key="id" bindtap="openSchool" data-id="{{item.id}}">
+      <view class="row">
+        <view>
+          <view class="card-title">{{item.name}}</view>
+          <view class="muted">{{item.stage}} · 负责人 {{item.manager}}</view>
+        </view>
+        <view class="tag tag-{{item.health}}">{{item.healthText}}</view>
+      </view>
+      <view class="muted" style="margin-top: 16rpx;">{{item.alertReason}}</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">今日待办</view>
+    <view class="card">
+      <view class="list-item" wx:for="{{tasks}}" wx:key="id">
+        <view class="row">
+          <view>
+            <view class="card-title">{{item.title}}</view>
+            <view class="muted">{{item.type}} · {{item.schoolName}}</view>
+          </view>
+          <view class="muted">{{item.due}} · {{item.status}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">本周运营趋势</view>
+    <view class="grid-2">
+      <view class="metric" wx:for="{{trend}}" wx:key="label">
+        <view class="metric-value">{{item.value}}</view>
+        <view class="metric-label">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+</view>
+

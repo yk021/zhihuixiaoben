@@ -1,0 +1,52 @@
+{
+  "pages": [
+    "pages/dashboard/dashboard",
+    "pages/schools/schools",
+    "pages/tickets/tickets",
+    "pages/reports/reports",
+    "pages/profile/profile",
+    "pages/school-detail/school-detail",
+    "pages/ticket-detail/ticket-detail",
+    "pages/service-form/service-form",
+    "pages/health/health",
+    "pages/knowledge/knowledge"
+  ],
+  "window": {
+    "navigationBarTitleText": "豫慧学运营",
+    "navigationBarBackgroundColor": "#0F6B63",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F5F7F8",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#73808A",
+    "selectedColor": "#0F6B63",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/dashboard/dashboard",
+        "text": "工作台"
+      },
+      {
+        "pagePath": "pages/schools/schools",
+        "text": "学校"
+      },
+      {
+        "pagePath": "pages/tickets/tickets",
+        "text": "工单"
+      },
+      {
+        "pagePath": "pages/reports/reports",
+        "text": "报告"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
+

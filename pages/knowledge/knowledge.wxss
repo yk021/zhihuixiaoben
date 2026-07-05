@@ -1,0 +1,25 @@
+.filter-scroll {
+  white-space: nowrap;
+}
+
+.filter-row {
+  display: flex;
+  gap: 12rpx;
+}
+
+.filter-chip {
+  flex: 0 0 auto;
+  padding: 14rpx 20rpx;
+  border: 1rpx solid #dce4e8;
+  border-radius: 8rpx;
+  background: #ffffff;
+  color: #40505c;
+  font-size: 24rpx;
+}
+
+.filter-chip-active {
+  color: #ffffff;
+  border-color: #0f6b63;
+  background: #0f6b63;
+}
+
