@@ -156,6 +156,39 @@ const knowledge = [
   { id: 303, category: "数据分析", title: "作业扫描率下降的根因诊断清单", tags: "扫描率,健康度", updatedAt: "2026-06-16" }
 ];
 
+const deliveryRecords = [
+  {
+    id: 401,
+    schoolId: 1,
+    schoolName: "郑州市第十八中学",
+    deliveryDate: "2026-07-28",
+    grade: "高一",
+    subject: "数学",
+    materialType: "学案",
+    paperType: "16K",
+    content: "暑期衔接练习讲义",
+    pagesPerSet: 12,
+    studentCount: 420,
+    totalPages: 5040,
+    creator: "张明"
+  },
+  {
+    id: 402,
+    schoolId: 2,
+    schoolName: "兰考第二高级中学",
+    deliveryDate: "2026-07-26",
+    grade: "高二",
+    subject: "英语",
+    materialType: "作业",
+    paperType: "8K",
+    content: "阅读理解专项训练",
+    pagesPerSet: 8,
+    studentCount: 360,
+    totalPages: 2880,
+    creator: "李娜"
+  }
+];
+
 function getSchoolById(id) {
   return schools.find((item) => item.id === Number(id)) || schools[0];
 }
@@ -170,6 +203,7 @@ module.exports = {
   reports,
   tasks,
   knowledge,
+  deliveryRecords,
   getSchoolById,
   getTicketById
 };

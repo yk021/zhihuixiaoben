@@ -12,7 +12,7 @@ Page({
     actions: [
       { key: "ticket", label: "建工单", icon: "单" },
       { key: "service", label: "记服务", icon: "服" },
-      { key: "inspection", label: "巡检", icon: "巡" },
+      { key: "delivery", label: "配送", icon: "配" },
       { key: "operation", label: "作业", icon: "业" }
     ],
     warningSchools: [],
@@ -44,7 +44,11 @@ Page({
       wx.switchTab({ url: "/pages/tickets/tickets" });
       return;
     }
-    if (key === "inspection" || key === "operation") {
+    if (key === "delivery") {
+      wx.navigateTo({ url: "/pages/delivery-form/delivery-form" });
+      return;
+    }
+    if (key === "operation") {
       wx.showToast({ title: "模块原型已预留", icon: "none" });
     }
   },
@@ -58,4 +62,3 @@ Page({
     wx.navigateTo({ url: `/pages/ticket-detail/ticket-detail?id=${activeTicket.id}` });
   }
 });
-

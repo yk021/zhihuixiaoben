@@ -1,0 +1,57 @@
+.compact-hero {
+  padding: 28rpx;
+}
+
+.message-textarea {
+  min-height: 260rpx;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+}
+
+.draft-title {
+  font-size: 32rpx;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.draft-meta {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.field-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 16rpx 0;
+  border-top: 1rpx solid #edf1f3;
+}
+
+.field-label {
+  flex: 0 0 140rpx;
+  color: #73808a;
+  font-size: 24rpx;
+}
+
+.field-value {
+  flex: 1;
+  color: #1f2a33;
+  font-size: 26rpx;
+  text-align: right;
+}
+
+.draft-desc {
+  margin-top: 12rpx;
+  padding: 18rpx;
+  border-radius: 8rpx;
+  color: #40505c;
+  background: #f5f7f8;
+  font-size: 26rpx;
+  line-height: 1.55;
+}

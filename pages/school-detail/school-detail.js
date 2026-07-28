@@ -31,8 +31,11 @@ Page({
     wx.navigateTo({ url: `/pages/health/health?schoolId=${this.data.school.id}` });
   },
 
+  createDelivery() {
+    wx.navigateTo({ url: `/pages/delivery-form/delivery-form?schoolId=${this.data.school.id}` });
+  },
+
   openTicket(event) {
     wx.navigateTo({ url: `/pages/ticket-detail/ticket-detail?id=${event.currentTarget.dataset.id}` });
   }
 });
-

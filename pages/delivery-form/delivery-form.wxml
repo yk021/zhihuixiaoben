@@ -1,0 +1,97 @@
+<view class="page">
+  <view class="hero compact-hero">
+    <view class="hero-title">资料配送统计</view>
+    <view class="hero-subtitle">记录驻校服务人员在学校配送的纸质资料</view>
+  </view>
+
+  <view class="card">
+    <view class="form-label">学校</view>
+    <picker range="{{schools}}" value="{{schoolIndex}}" bindchange="onPickSchool">
+      <view class="picker-box">{{schools[schoolIndex]}}</view>
+    </picker>
+
+    <view class="form-label">配送日期</view>
+    <picker mode="date" value="{{deliveryDate}}" bindchange="onPickDate">
+      <view class="picker-box">{{deliveryDate}}</view>
+    </picker>
+
+    <view class="grid-2 form-grid">
+      <view>
+        <view class="form-label">年级</view>
+        <picker range="{{grades}}" value="{{gradeIndex}}" bindchange="onPickGrade">
+          <view class="picker-box">{{grades[gradeIndex]}}</view>
+        </picker>
+      </view>
+      <view>
+        <view class="form-label">学科</view>
+        <picker range="{{subjects}}" value="{{subjectIndex}}" bindchange="onPickSubject">
+          <view class="picker-box">{{subjects[subjectIndex]}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="grid-2 form-grid">
+      <view>
+        <view class="form-label">资料类型</view>
+        <picker range="{{materialTypes}}" value="{{materialTypeIndex}}" bindchange="onPickMaterialType">
+          <view class="picker-box">{{materialTypes[materialTypeIndex]}}</view>
+        </picker>
+      </view>
+      <view>
+        <view class="form-label">纸张类型</view>
+        <picker range="{{paperTypes}}" value="{{paperTypeIndex}}" bindchange="onPickPaperType">
+          <view class="picker-box">{{paperTypes[paperTypeIndex]}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="form-label">内容</view>
+    <textarea
+      class="textarea"
+      value="{{content}}"
+      bindinput="onContentInput"
+      placeholder="例如：函数专题训练、错题重练讲义、阶段检测卷"
+    />
+
+    <view class="grid-2 form-grid">
+      <view>
+        <view class="form-label">每套页数</view>
+        <input class="input" type="number" value="{{pagesPerSet}}" bindinput="onPagesInput" placeholder="页" />
+      </view>
+      <view>
+        <view class="form-label">学生人数</view>
+        <input class="input" type="number" value="{{studentCount}}" bindinput="onStudentsInput" placeholder="人" />
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="grid-2">
+      <view class="metric">
+        <view class="metric-value">{{totalSets}}</view>
+        <view class="metric-label">配送套数</view>
+      </view>
+      <view class="metric">
+        <view class="metric-value">{{totalPages}}</view>
+        <view class="metric-label">本次总页数</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="btn" bindtap="submit">提交配送记录</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">近期配送</view>
+    <view class="card" wx:for="{{recentRecords}}" wx:key="id">
+      <view class="row">
+        <view>
+          <view class="card-title">{{item.grade}} {{item.subject}} · {{item.content}}</view>
+          <view class="muted">{{item.schoolName}} · {{item.deliveryDate}} · {{item.materialType}} · {{item.paperType}}</view>
+        </view>
+        <view class="tag tag-blue">{{item.totalPages}} 页</view>
+      </view>
+    </view>
+  </view>
+</view>

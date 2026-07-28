@@ -1,0 +1,7 @@
+.compact-hero {
+  padding: 28rpx;
+}
+
+.form-grid {
+  align-items: end;
+}

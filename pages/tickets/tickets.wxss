@@ -1,3 +1,35 @@
+.entry-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-bottom: 18rpx;
+  padding: 24rpx;
+  border: 1rpx solid #cfe5df;
+  border-radius: 8rpx;
+  background: #eef8f5;
+}
+
+.entry-title {
+  color: #0f6b63;
+  font-size: 30rpx;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.entry-arrow {
+  flex: 0 0 58rpx;
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 8rpx;
+  color: #ffffff;
+  background: #0f6b63;
+  text-align: center;
+  line-height: 58rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
 .filter-row {
   display: flex;
   gap: 12rpx;
@@ -38,4 +70,3 @@
   justify-content: space-between;
   margin-top: 20rpx;
 }
-

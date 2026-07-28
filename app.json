@@ -3,11 +3,13 @@
     "pages/dashboard/dashboard",
     "pages/schools/schools",
     "pages/tickets/tickets",
+    "pages/ticket-draft/ticket-draft",
     "pages/reports/reports",
     "pages/profile/profile",
     "pages/school-detail/school-detail",
     "pages/ticket-detail/ticket-detail",
     "pages/service-form/service-form",
+    "pages/delivery-form/delivery-form",
     "pages/health/health",
     "pages/knowledge/knowledge"
   ],
@@ -49,4 +51,3 @@
   "style": "v2",
   "sitemapLocation": "sitemap.json"
 }
-

@@ -20,6 +20,9 @@ Page({
 
   openTicket(event) {
     wx.navigateTo({ url: `/pages/ticket-detail/ticket-detail?id=${event.currentTarget.dataset.id}` });
+  },
+
+  openDraft() {
+    wx.navigateTo({ url: "/pages/ticket-draft/ticket-draft" });
   }
 });
-
