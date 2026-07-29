@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PROTOTYPE - 驻校服务人员工作流</title>
+  <!-- PROTOTYPE: Three variants of the resident service workflow, switchable via ?variant=, as a throwaway UI validation artifact. -->
+  <style>
+    :root {
+      --ink: #1f2a33;
+      --muted: #73808a;
+      --line: #dfe7e9;
+      --paper: #ffffff;
+      --bg: #f5f7f8;
+      --green: #0f6b63;
+      --green-soft: #e7f4f1;
+      --blue: #1a5f9e;
+      --blue-soft: #dfefff;
+      --yellow: #8a5a00;
+      --yellow-soft: #fff1c7;
+      --red: #a62020;
+      --red-soft: #ffe0df;
+      --shadow: 0 14px 34px rgba(31, 42, 51, .08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .phone-shell {
+      width: min(430px, 100vw);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px 16px 96px;
+      background: var(--bg);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hero {
+      padding: 22px;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--green);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.18;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: rgba(255, 255, 255, .82);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .section {
+      margin-top: 18px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .more {
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .card {
+      margin-bottom: 10px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 0 8px 20px rgba(31, 42, 51, .04);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tag-green {
+      color: #087443;
+      background: #dff6e8;
+    }
+
+    .tag-yellow {
+      color: var(--yellow);
+      background: var(--yellow-soft);
+    }
+
+    .tag-red {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .tag-blue {
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric {
+      min-height: 86px;
+      padding: 14px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--green);
+      font-size: 26px;
+      line-height: 1.1;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .action {
+      min-height: 76px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .action.primary {
+      border-color: var(--green);
+      color: #fff;
+      background: var(--green);
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 16px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--line);
+    }
+
+    .step {
+      position: relative;
+      margin-bottom: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .step::before {
+      content: "";
+      position: absolute;
+      left: -17px;
+      top: 18px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .school-strip {
+      display: grid;
+      gap: 10px;
+    }
+
+    .school-card {
+      border-left: 5px solid var(--green);
+    }
+
+    .school-card.red {
+      border-left-color: var(--red);
+    }
+
+    .school-card.yellow {
+      border-left-color: #d69200;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .rail {
+      display: grid;
+      gap: 8px;
+      position: sticky;
+      top: 10px;
+    }
+
+    .rail-item {
+      padding: 12px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .rail-item.active {
+      color: #fff;
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .pipeline {
+      display: grid;
+      gap: 10px;
+    }
+
+    .pipe-card {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .pipe-index {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      background: var(--green-soft);
+      color: var(--green);
+      text-align: center;
+      line-height: 48px;
+      font-weight: 900;
+    }
+
+    .switcher {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateX(-50%);
+      padding: 8px;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 999px;
+      background: #18242d;
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .switcher button {
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(255, 255, 255, .12);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .switcher-label {
+      min-width: 172px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    @media (min-width: 900px) {
+      body {
+        background: #e9eef0;
+      }
+
+      .phone-shell {
+        margin-top: 24px;
+        margin-bottom: 24px;
+        border-radius: 22px;
+        min-height: calc(100vh - 48px);
+        box-shadow: var(--shadow);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="app" class="phone-shell"></main>
+
+  <nav class="switcher" aria-label="prototype variant switcher">
+    <button type="button" id="prev" aria-label="上一个方案">‹</button>
+    <div class="switcher-label" id="variantLabel"></div>
+    <button type="button" id="next" aria-label="下一个方案">›</button>
+  </nav>
+
+  <script>
+    const schools = [
+      { name: "郑州市第十八中学", stage: "成长期", health: "yellow", healthText: "预警", manager: "张明", tickets: 2, services: 24, delivery: 5040, reason: "错题重练率连续两周低于阶段目标" },
+      { name: "兰考第二高级中学", stage: "交付期", health: "green", healthText: "健康", manager: "李娜", tickets: 0, services: 18, delivery: 2880, reason: "基础流程运行稳定" },
+      { name: "开封祥符高级中学", stage: "成熟期", health: "red", healthText: "危险", manager: "周宇", tickets: 1, services: 31, delivery: 0, reason: "平台日活下降 24%，教师反馈明显减少" }
+    ];
+
+    const variants = [
+      { key: "A", name: "今日优先" },
+      { key: "B", name: "学校优先" },
+      { key: "C", name: "流程优先" }
+    ];
+
+    function tagClass(health) {
+      if (health === "red") return "tag-red";
+      if (health === "yellow") return "tag-yellow";
+      return "tag-green";
+    }
+
+    function shell(content) {
+      return `
+        <div class="topbar">
+          <div class="brand">豫慧学运营</div>
+          <div class="date">2026-07-29</div>
+        </div>
+        ${content}
+      `;
+    }
+
+    function variantA() {
+      return shell(`
+        <section class="hero">
+          <h1>张明，先处理会影响上课的事</h1>
+          <p>郑州驻校组 · 负责 3 所学校 · 今日重点 4 项</p>
+        </section>
+
+        <section class="section grid-3">
+          <div class="metric"><strong>2</strong><span>待处理工单</span></div>
+          <div class="metric"><strong>1</strong><span>SLA 风险</span></div>
+          <div class="metric"><strong>5040</strong><span>本周配送页数</span></div>
+        </section>
+
+        <section class="section">
+          <div class="actions">
+            <button class="action primary">建工单</button>
+            <button class="action">记服务</button>
+            <button class="action">配送</button>
+            <button class="action">报告</button>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-title"><span>现在要做</span><span class="more">全部</span></div>
+          <div class="timeline">
+            <div class="step">
+              <div class="row">
+                <div><div class="title">扫描仪批量识别失败</div><div class="muted">郑州市第十八中学 · 剩余 1小时20分</div></div>
+                <span class="tag tag-red">P2</span>
+              </div>
+            </div>
+            <div class="step">
+              <div class="row">
+                <div><div class="title">高一数学学案配送登记</div><div class="muted">12 页/套 · 420 人 · 16K</div></div>
+                <span class="tag tag-blue">5040 页</span>
+              </div>
+            </div>
+            <div class="step">
+              <div class="row">
+                <div><div class="title">英语组讲评报告加载慢</div><div class="muted">开封祥符高级中学 · 已超时 18分</div></div>
+                <span class="tag tag-yellow">待受理</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      `);
+    }
+
+    function variantB() {
+      return shell(`
+        <section class="hero">
+          <h1>按学校推进服务闭环</h1>
+          <p>先看风险学校，再进入单校记录服务、配送和工单</p>
+        </section>
+
+        <section class="section school-strip">
+          ${schools.map((school) => `
+            <article class="card school-card ${school.health}">
+              <div class="row">
+                <div>
+                  <div class="title">${school.name}</div>
+                  <div class="muted">${school.stage} · 驻校 ${school.manager}</div>
+                </div>
+                <span class="tag ${tagClass(school.health)}">${school.healthText}</span>
+              </div>
+              <p class="muted">${school.reason}</p>
+              <div class="grid-3">
+                <div class="metric"><strong>${school.services}</strong><span>本月服务</span></div>
+                <div class="metric"><strong>${school.tickets}</strong><span>在办工单</span></div>
+                <div class="metric"><strong>${school.delivery}</strong><span>配送页数</span></div>
+              </div>
+            </article>
+          `).join("")}
+        </section>
+      `);
+    }
+
+    function variantC() {
+      return shell(`
+        <section class="hero">
+          <h1>把服务动作串成一条线</h1>
+          <p>从教师反馈到服务记录、资料配送、工单处理和报告沉淀</p>
+        </section>
+
+        <section class="section split">
+          <aside class="rail">
+            <div class="rail-item active">反馈</div>
+            <div class="rail-item">建单</div>
+            <div class="rail-item">服务</div>
+            <div class="rail-item">配送</div>
+            <div class="rail-item">报告</div>
+          </aside>
+          <div class="pipeline">
+            <article class="card pipe-card">
+              <div class="pipe-index">1</div>
+              <div><div class="title">复制教师群消息</div><div class="muted">九年级数学组反馈答题卡识别失败</div></div>
+            </article>
+            <article class="card pipe-card">
+              <div class="pipe-index">2</div>
+              <div><div class="title">识别工单草稿</div><div class="muted">P2 · 设备/扫描 · 可信度 86%</div></div>
+            </article>
+            <article class="card pipe-card">
+              <div class="pipe-index">3</div>
+              <div><div class="title">登记现场服务</div><div class="muted">校准扫描参数，确认恢复识别</div></div>
+            </article>
+            <article class="card pipe-card">
+              <div class="pipe-index">4</div>
+              <div><div class="title">填写资料配送</div><div class="muted">学案 · 16K · 12 页/套 · 420 人</div></div>
+            </article>
+            <article class="card pipe-card">
+              <div class="pipe-index">5</div>
+              <div><div class="title">沉淀服务报告</div><div class="muted">本周服务、工单、配送统计进入报告草稿</div></div>
+            </article>
+          </div>
+        </section>
+      `);
+    }
+
+    function currentVariant() {
+      const params = new URLSearchParams(location.search);
+      const key = (params.get("variant") || "A").toUpperCase();
+      return variants.find((item) => item.key === key) || variants[0];
+    }
+
+    function render() {
+      const current = currentVariant();
+      const app = document.getElementById("app");
+      if (current.key === "B") app.innerHTML = variantB();
+      else if (current.key === "C") app.innerHTML = variantC();
+      else app.innerHTML = variantA();
+      document.getElementById("variantLabel").textContent = `${current.key} - ${current.name}`;
+    }
+
+    function move(delta) {
+      const current = currentVariant();
+      const index = variants.findIndex((item) => item.key === current.key);
+      const next = variants[(index + delta + variants.length) % variants.length];
+      const params = new URLSearchParams(location.search);
+      params.set("variant", next.key);
+      history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
+      render();
+    }
+
+    document.getElementById("prev").addEventListener("click", () => move(-1));
+    document.getElementById("next").addEventListener("click", () => move(1));
+    window.addEventListener("keydown", (event) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable) return;
+      if (event.key === "ArrowLeft") move(-1);
+      if (event.key === "ArrowRight") move(1);
+    });
+
+    render();
+  </script>
+</body>
+</html>

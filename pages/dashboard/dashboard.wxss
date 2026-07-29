@@ -2,3 +2,47 @@
   background: #0f6b63;
 }
 
+.today-flow {
+  position: relative;
+  padding-left: 18rpx;
+}
+
+.today-flow::before {
+  content: "";
+  position: absolute;
+  left: 8rpx;
+  top: 20rpx;
+  bottom: 20rpx;
+  width: 2rpx;
+  background: #dfe7e9;
+}
+
+.today-item {
+  position: relative;
+  margin-bottom: 18rpx;
+}
+
+.today-item:last-child {
+  margin-bottom: 0;
+}
+
+.today-dot {
+  position: absolute;
+  left: -16rpx;
+  top: 32rpx;
+  z-index: 1;
+  width: 18rpx;
+  height: 18rpx;
+  border: 4rpx solid #f5f7f8;
+  border-radius: 50%;
+  background: #0f6b63;
+}
+
+.today-card {
+  margin-left: 12rpx;
+  padding: 24rpx;
+  border: 1rpx solid #e2e8ec;
+  border-radius: 8rpx;
+  background: #ffffff;
+  box-shadow: 0 8rpx 20rpx rgba(31, 42, 51, 0.04);
+}
