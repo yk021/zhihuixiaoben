@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PROTOTYPE - 豫慧学智慧校本运营小程序交互原型</title>
+  <!-- PROTOTYPE: Interactive mini-program flow prototype for the today-first resident service workflow. Throwaway validation artifact. -->
+  <style>
+    :root {
+      --ink: #1f2a33;
+      --muted: #73808a;
+      --line: #dfe7e9;
+      --bg: #f5f7f8;
+      --paper: #ffffff;
+      --green: #0f6b63;
+      --green-soft: #e7f4f1;
+      --blue: #1a5f9e;
+      --blue-soft: #dfefff;
+      --yellow: #8a5a00;
+      --yellow-soft: #fff1c7;
+      --red: #a62020;
+      --red-soft: #ffe0df;
+      --shadow: 0 14px 34px rgba(31, 42, 51, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #e9eef0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .wrap {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(280px, 360px);
+      gap: 22px;
+      align-items: start;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .phone {
+      position: relative;
+      overflow: hidden;
+      min-height: calc(100vh - 48px);
+      border-radius: 22px;
+      background: var(--bg);
+      box-shadow: var(--shadow);
+    }
+
+    .screen {
+      min-height: calc(100vh - 128px);
+      padding: 18px 16px 96px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 850;
+    }
+
+    .date, .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .hero {
+      padding: 22px;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--green);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.18;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: rgba(255, 255, 255, .82);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .section { margin-top: 18px; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 18px;
+      font-weight: 850;
+    }
+
+    .more {
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .metric, .card, .field, .action {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+
+    .metric {
+      min-height: 82px;
+      padding: 13px 10px;
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--green);
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .card {
+      margin-bottom: 10px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(31, 42, 51, .04);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title {
+      font-size: 16px;
+      font-weight: 850;
+      line-height: 1.35;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .tag-green { color: #087443; background: #dff6e8; }
+    .tag-yellow { color: var(--yellow); background: var(--yellow-soft); }
+    .tag-red { color: var(--red); background: var(--red-soft); }
+    .tag-blue { color: var(--blue); background: var(--blue-soft); }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .action {
+      min-height: 74px;
+      padding: 10px 6px;
+      color: var(--ink);
+      font-weight: 850;
+    }
+
+    .action.primary {
+      color: #fff;
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .flow {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .flow::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: var(--line);
+    }
+
+    .flow-item {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .dot {
+      position: absolute;
+      left: -15px;
+      top: 27px;
+      z-index: 1;
+      width: 18px;
+      height: 18px;
+      border: 4px solid var(--bg);
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .field {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 8px;
+      padding: 11px 12px;
+      color: var(--ink);
+      outline: 0;
+    }
+
+    textarea.field {
+      min-height: 132px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .label {
+      margin-top: 14px;
+      color: #40505c;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      color: #fff;
+      background: var(--green);
+      font-weight: 850;
+    }
+
+    .btn.secondary {
+      color: var(--green);
+      background: #fff;
+    }
+
+    .btn.danger {
+      border-color: var(--red);
+      background: var(--red);
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: 72px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .tab {
+      border: 0;
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .tab.active {
+      color: var(--green);
+    }
+
+    .state-panel {
+      position: sticky;
+      top: 24px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #18242d;
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .state-panel h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .state-panel p {
+      margin: 0 0 12px;
+      color: rgba(255,255,255,.72);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .state-panel pre {
+      overflow: auto;
+      min-height: 320px;
+      margin: 0;
+      padding: 14px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 860px) {
+      .wrap {
+        display: block;
+        padding: 0;
+      }
+
+      .phone {
+        min-height: 100vh;
+        border-radius: 0;
+      }
+
+      .state-panel {
+        position: static;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="phone">
+      <main id="screen" class="screen"></main>
+      <nav id="tabs" class="bottom-nav"></nav>
+    </div>
+    <aside class="state-panel">
+      <h2>原型状态</h2>
+      <p>点击页面、填写表单、确认工单后，这里会显示当前状态，方便判断流程是否顺。</p>
+      <pre id="state"></pre>
+    </aside>
+  </div>
+
+  <script>
+    const app = {
+      page: "dashboard",
+      selectedSchoolId: 1,
+      selectedTicketId: 101,
+      toast: "",
+      deliveryDraft: {
+        schoolId: 1,
+        date: "2026-07-29",
+        grade: "高一",
+        subject: "数学",
+        materialType: "学案",
+        paperType: "16K",
+        content: "函数专题训练讲义",
+        pagesPerSet: 12,
+        studentCount: 420
+      },
+      messageDraft: {
+        schoolId: 1,
+        sender: "九年级数学组 王老师",
+        raw: "今天上午九年级数学作业扫描后，多张答题卡识别失败，讲评报告出不来，影响第三节课讲评。",
+        parsed: null
+      },
+      deliveryRecords: [
+        { id: 401, schoolId: 1, schoolName: "郑州市第十八中学", date: "2026-07-28", grade: "高一", subject: "数学", materialType: "学案", paperType: "16K", content: "暑期衔接练习讲义", pagesPerSet: 12, studentCount: 420, totalPages: 5040 }
+      ],
+      tickets: [
+        { id: 101, schoolId: 1, schoolName: "郑州市第十八中学", title: "扫描仪批量识别失败", priority: "P2", status: "处理中", sla: "warning", due: "剩余 1小时20分", desc: "九年级数学作业扫描后部分答题卡识别失败，影响上午讲评。", logs: ["已响应，正在现场排查扫描参数", "确认纸张定位偏移，已重新校准设备"] },
+        { id: 102, schoolId: 3, schoolName: "开封祥符高级中学", title: "教师端讲评报告加载慢", priority: "P3", status: "待受理", sla: "overdue", due: "已超时 18分", desc: "英语组打开班级讲评报告时加载超过 30 秒。", logs: ["工单已创建，等待负责人受理"] }
+      ]
+    };
+
+    const schools = [
+      { id: 1, name: "郑州市第十八中学", area: "郑州一区", stage: "成长期", health: "yellow", healthText: "预警", manager: "张明", serviceCount: 24, alertReason: "错题重练率连续两周低于阶段目标" },
+      { id: 2, name: "兰考第二高级中学", area: "兰考县", stage: "交付期", health: "green", healthText: "健康", manager: "李娜", serviceCount: 18, alertReason: "基础流程运行稳定" },
+      { id: 3, name: "开封祥符高级中学", area: "祥符区", stage: "成熟期", health: "red", healthText: "危险", manager: "周宇", serviceCount: 31, alertReason: "平台日活下降 24%，教师反馈明显减少" }
+    ];
+
+    const tabs = [
+      ["dashboard", "工作台"],
+      ["schools", "学校"],
+      ["tickets", "工单"],
+      ["reports", "报告"],
+      ["profile", "我的"]
+    ];
+
+    function setPage(page, patch = {}) {
+      Object.assign(app, patch, { page });
+      render();
+    }
+
+    function schoolName(id) {
+      return schools.find(s => s.id === Number(id))?.name || "";
+    }
+
+    function currentSchool() {
+      return schools.find(s => s.id === Number(app.selectedSchoolId)) || schools[0];
+    }
+
+    function tagClass(value) {
+      if (value === "red" || value === "overdue" || value === "P1" || value === "P2") return "tag-red";
+      if (value === "yellow" || value === "warning" || value === "P3") return "tag-yellow";
+      return "tag-green";
+    }
+
+    function shell(content) {
+      return `
+        <div class="topbar">
+          <div class="brand">豫慧学运营</div>
+          <div class="date">2026-07-29</div>
+        </div>
+        ${app.toast ? `<div class="card"><div class="title">${app.toast}</div></div>` : ""}
+        ${content}
+      `;
+    }
+
+    function dashboard() {
+      const activeTickets = app.tickets.filter(t => t.status !== "已关闭");
+      const riskTickets = activeTickets.filter(t => t.sla !== "normal");
+      const totalPages = app.deliveryRecords.reduce((sum, item) => sum + item.totalPages, 0);
+      const priorities = [
+        ...riskTickets.map(t => ({ kind: "工单", title: t.title, meta: `${t.schoolName} · ${t.due}`, tag: t.priority, cls: tagClass(t.priority), action: `openTicket(${t.id})` })),
+        { kind: "配送", title: "高一数学学案配送登记", meta: "郑州市第十八中学 · 12页/套 · 420人 · 16K", tag: "5040页", cls: "tag-blue", action: "openDelivery(1)" }
+      ];
+      return shell(`
+        <section class="hero"><h1>张明，先处理会影响上课的事</h1><p>驻校服务人员 · 郑州驻校组 · 负责 3 所学校</p></section>
+        <section class="section grid-4">
+          <div class="metric"><strong>${activeTickets.length}</strong><span>待处理工单</span></div>
+          <div class="metric"><strong>${riskTickets.length}</strong><span>SLA 风险</span></div>
+          <div class="metric"><strong>2</strong><span>预警学校</span></div>
+          <div class="metric"><strong>${totalPages}</strong><span>配送页数</span></div>
+        </section>
+        <section class="section">
+          <div class="section-title"><span>现在要做</span><button class="more" onclick="setPage('tickets')">看工单</button></div>
+          <div class="flow">
+            ${priorities.map(item => `
+              <div class="flow-item">
+                <div class="dot"></div>
+                <article class="card" onclick="${item.action}">
+                  <div class="row">
+                    <div><div class="muted">${item.kind}</div><div class="title">${item.title}</div><div class="muted">${item.meta}</div></div>
+                    <span class="tag ${item.cls}">${item.tag}</span>
+                  </div>
+                </article>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+        <section class="section">
+          <div class="section-title">快捷动作</div>
+          <div class="actions">
+            <button class="action primary" onclick="setPage('ticketDraft')">建工单</button>
+            <button class="action" onclick="setPage('serviceForm')">记服务</button>
+            <button class="action" onclick="setPage('delivery')">配送</button>
+            <button class="action" onclick="setPage('schools')">学校</button>
+          </div>
+        </section>
+      `);
+    }
+
+    function schoolsPage() {
+      return shell(`
+        <section class="hero"><h1>学校</h1><p>查看负责学校的风险、服务和工单情况</p></section>
+        <section class="section">
+          ${schools.map(s => `
+            <article class="card" onclick="setPage('schoolDetail',{selectedSchoolId:${s.id}})">
+              <div class="row">
+                <div><div class="title">${s.name}</div><div class="muted">${s.area} · ${s.stage} · 驻校 ${s.manager}</div></div>
+                <span class="tag ${tagClass(s.health)}">${s.healthText}</span>
+              </div>
+              <div class="muted" style="margin-top:10px">${s.alertReason}</div>
+            </article>
+          `).join("")}
+        </section>
+      `);
+    }
+
+    function schoolDetail() {
+      const s = currentSchool();
+      return shell(`
+        <button class="btn secondary" onclick="setPage('schools')">返回学校</button>
+        <section class="section hero"><h1>${s.name}</h1><p>${s.area} · ${s.stage} · 驻校 ${s.manager}</p></section>
+        <section class="section grid-2">
+          <div class="metric"><strong>${s.healthText}</strong><span>学校健康度</span></div>
+          <div class="metric"><strong>${s.serviceCount}</strong><span>本月服务</span></div>
+        </section>
+        <section class="section">
+          <div class="actions">
+            <button class="action primary" onclick="setPage('serviceForm')">记服务</button>
+            <button class="action" onclick="setPage('delivery')">资料配送</button>
+            <button class="action" onclick="setPage('ticketDraft')">群消息建单</button>
+            <button class="action" onclick="setPage('tickets')">看工单</button>
+          </div>
+        </section>
+        <section class="section"><div class="section-title">近期记录</div>
+          ${app.deliveryRecords.filter(r => r.schoolId === s.id).map(r => `
+            <article class="card"><div class="title">${r.grade}${r.subject}${r.materialType}</div><div class="muted">${r.paperType} · ${r.pagesPerSet}页/套 · ${r.studentCount}人 · ${r.totalPages}页</div></article>
+          `).join("") || `<article class="card"><div class="muted">暂无配送记录</div></article>`}
+        </section>
+      `);
+    }
+
+    function deliveryPage() {
+      const draft = app.deliveryDraft;
+      const total = Number(draft.pagesPerSet || 0) * Number(draft.studentCount || 0);
+      return shell(`
+        <section class="hero"><h1>资料配送统计</h1><p>填写驻校服务人员在学校配送的纸质资料</p></section>
+        <section class="section card">
+          ${selectField("schoolId", "学校", schools.map(s => [s.id, s.name]), draft.schoolId)}
+          ${inputField("date", "配送日期", draft.date)}
+          <div class="grid-2">${inputField("grade", "年级", draft.grade)}${inputField("subject", "学科", draft.subject)}</div>
+          <div class="grid-2">${selectField("materialType", "资料类型", ["学案","作业","试卷","其他"].map(x => [x,x]), draft.materialType)}${selectField("paperType", "纸张类型", ["16K","8K"].map(x => [x,x]), draft.paperType)}</div>
+          ${textareaField("content", "内容", draft.content)}
+          <div class="grid-2">${inputField("pagesPerSet", "每套页数", draft.pagesPerSet, "number")}${inputField("studentCount", "学生人数", draft.studentCount, "number")}</div>
+        </section>
+        <section class="section grid-2">
+          <div class="metric"><strong>${draft.studentCount || 0}</strong><span>配送套数</span></div>
+          <div class="metric"><strong>${total}</strong><span>本次总页数</span></div>
+        </section>
+        <section class="section grid-2">
+          <button class="btn secondary" onclick="setPage('dashboard')">取消</button>
+          <button class="btn" onclick="submitDelivery()">提交配送记录</button>
+        </section>
+      `);
+    }
+
+    function ticketDraftPage() {
+      const draft = app.messageDraft;
+      return shell(`
+        <section class="hero"><h1>群消息转工单</h1><p>复制教师服务群反馈，识别为工单草稿后再确认</p></section>
+        <section class="section card">
+          ${selectField("msgSchoolId", "学校", schools.map(s => [s.id, s.name]), draft.schoolId)}
+          ${inputMsgField("sender", "群消息来源", draft.sender)}
+          ${textareaMsgField("raw", "原始群消息", draft.raw)}
+        </section>
+        <section class="section grid-2">
+          <button class="btn secondary" onclick="fillSample()">填入示例</button>
+          <button class="btn" onclick="recognizeMessage()">识别工单</button>
+        </section>
+        ${draft.parsed ? `
+          <section class="section">
+            <div class="section-title"><span>识别结果</span><span class="tag tag-blue">可信度 ${draft.parsed.confidence}%</span></div>
+            <article class="card">
+              <div class="row"><div><div class="title">${draft.parsed.title}</div><div class="muted">${schoolName(draft.schoolId)} · ${draft.sender}</div></div><span class="tag ${tagClass(draft.parsed.priority)}">${draft.parsed.priority}</span></div>
+              <div class="muted" style="margin-top:12px">${draft.parsed.desc}</div>
+            </article>
+            <div class="grid-2"><button class="btn secondary" onclick="recognizeMessage()">重新识别</button><button class="btn" onclick="confirmTicket()">确认生成工单</button></div>
+          </section>
+        ` : ""}
+      `);
+    }
+
+    function ticketsPage() {
+      return shell(`
+        <section class="hero"><h1>工单</h1><p>从教师反馈到处理闭环</p></section>
+        <section class="section"><button class="btn" onclick="setPage('ticketDraft')">从群消息生成工单</button></section>
+        <section class="section">
+          ${app.tickets.map(t => `
+            <article class="card" onclick="openTicket(${t.id})">
+              <div class="row"><div><div class="title">${t.title}</div><div class="muted">${t.schoolName} · ${t.status} · ${t.due}</div></div><span class="tag ${tagClass(t.priority)}">${t.priority}</span></div>
+            </article>
+          `).join("")}
+        </section>
+      `);
+    }
+
+    function ticketDetail() {
+      const t = app.tickets.find(item => item.id === app.selectedTicketId) || app.tickets[0];
+      return shell(`
+        <button class="btn secondary" onclick="setPage('tickets')">返回工单</button>
+        <section class="section hero"><h1>${t.title}</h1><p>${t.schoolName} · ${t.priority} · ${t.status}</p></section>
+        <section class="section card"><div class="section-title">问题描述</div><div class="muted">${t.desc}</div></section>
+        <section class="section">
+          <div class="section-title">处理记录</div>
+          ${t.logs.map(log => `<article class="card"><div class="muted">${log}</div></article>`).join("")}
+        </section>
+        <section class="section grid-2">
+          <button class="btn secondary" onclick="addTicketLog()">添加处理记录</button>
+          <button class="btn" onclick="resolveTicket()">标记解决</button>
+        </section>
+      `);
+    }
+
+    function simplePage(title, desc) {
+      return shell(`<section class="hero"><h1>${title}</h1><p>${desc}</p></section><section class="section card"><div class="muted">该模块原型已预留。</div></section>`);
+    }
+
+    function inputField(key, label, value, type = "text") {
+      return `<label><div class="label">${label}</div><input class="field" type="${type}" value="${value}" oninput="app.deliveryDraft.${key}=this.value; renderState();"></label>`;
+    }
+
+    function selectField(key, label, options, value) {
+      return `<label><div class="label">${label}</div><select class="field" onchange="app.deliveryDraft.${key}=this.value; render();">${options.map(([v, t]) => `<option value="${v}" ${String(v) === String(value) ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
+    }
+
+    function textareaField(key, label, value) {
+      return `<label><div class="label">${label}</div><textarea class="field" oninput="app.deliveryDraft.${key}=this.value; renderState();">${value}</textarea></label>`;
+    }
+
+    function inputMsgField(key, label, value) {
+      return `<label><div class="label">${label}</div><input class="field" value="${value}" oninput="app.messageDraft.${key}=this.value; renderState();"></label>`;
+    }
+
+    function textareaMsgField(key, label, value) {
+      return `<label><div class="label">${label}</div><textarea class="field" oninput="app.messageDraft.${key}=this.value; renderState();">${value}</textarea></label>`;
+    }
+
+    function submitDelivery() {
+      const d = app.deliveryDraft;
+      const school = schools.find(s => Number(s.id) === Number(d.schoolId));
+      const record = { id: Date.now(), schoolId: Number(d.schoolId), schoolName: school.name, date: d.date, grade: d.grade, subject: d.subject, materialType: d.materialType, paperType: d.paperType, content: d.content, pagesPerSet: Number(d.pagesPerSet), studentCount: Number(d.studentCount), totalPages: Number(d.pagesPerSet) * Number(d.studentCount) };
+      app.deliveryRecords.unshift(record);
+      app.toast = `配送记录已提交：${record.totalPages} 页`;
+      setPage("dashboard");
+    }
+
+    function fillSample() {
+      app.messageDraft.raw = "今天上午九年级数学作业扫描后，多张答题卡识别失败，讲评报告出不来，影响第三节课讲评。";
+      app.messageDraft.sender = "九年级数学组 王老师";
+      app.messageDraft.schoolId = 1;
+      app.messageDraft.parsed = null;
+      render();
+    }
+
+    function recognizeMessage() {
+      const raw = app.messageDraft.raw;
+      const priority = /全校|无法使用|宕机|紧急|严重|打不开/.test(raw) ? "P1" : /影响|失败|异常|不能|识别/.test(raw) ? "P2" : /慢|卡|延迟|咨询/.test(raw) ? "P3" : "P4";
+      app.messageDraft.parsed = {
+        title: raw.slice(0, 24),
+        priority,
+        type: /扫描|识别|答题卡/.test(raw) ? "设备/扫描" : "平台功能",
+        desc: raw,
+        confidence: priority === "P4" ? 72 : 86
+      };
+      render();
+    }
+
+    function confirmTicket() {
+      if (!app.messageDraft.parsed) recognizeMessage();
+      const school = schools.find(s => Number(s.id) === Number(app.messageDraft.schoolId));
+      const ticket = { id: Date.now(), schoolId: school.id, schoolName: school.name, title: app.messageDraft.parsed.title, priority: app.messageDraft.parsed.priority, status: "待受理", sla: "warning", due: "剩余 2小时", desc: app.messageDraft.raw, logs: ["由群消息草稿确认生成工单"] };
+      app.tickets.unshift(ticket);
+      app.selectedTicketId = ticket.id;
+      app.toast = "工单已生成";
+      setPage("ticketDetail");
+    }
+
+    function openTicket(id) {
+      setPage("ticketDetail", { selectedTicketId: id });
+    }
+
+    function openDelivery(schoolId) {
+      app.deliveryDraft.schoolId = schoolId;
+      setPage("delivery");
+    }
+
+    function addTicketLog() {
+      const ticket = app.tickets.find(t => t.id === app.selectedTicketId);
+      ticket.logs.push("已联系学校教师，正在现场核验处理结果");
+      app.toast = "处理记录已添加";
+      render();
+    }
+
+    function resolveTicket() {
+      const ticket = app.tickets.find(t => t.id === app.selectedTicketId);
+      ticket.status = "已解决";
+      ticket.sla = "normal";
+      ticket.logs.push("问题已解决，等待教师确认");
+      app.toast = "工单已标记解决";
+      render();
+    }
+
+    function renderTabs() {
+      document.getElementById("tabs").innerHTML = tabs.map(([key, label]) => `<button class="tab ${app.page === key ? "active" : ""}" onclick="setPage('${key}')">${label}</button>`).join("");
+    }
+
+    function renderState() {
+      const state = {
+        page: app.page,
+        selectedSchool: schoolName(app.selectedSchoolId),
+        selectedTicketId: app.selectedTicketId,
+        deliveryDraft: app.deliveryDraft,
+        messageParsed: app.messageDraft.parsed,
+        deliveryRecordCount: app.deliveryRecords.length,
+        ticketCount: app.tickets.length
+      };
+      document.getElementById("state").textContent = JSON.stringify(state, null, 2);
+    }
+
+    function render() {
+      app.toast = app.toast || "";
+      const routes = {
+        dashboard,
+        schools: schoolsPage,
+        schoolDetail,
+        delivery: deliveryPage,
+        ticketDraft: ticketDraftPage,
+        tickets: ticketsPage,
+        ticketDetail,
+        reports: () => simplePage("报告", "服务报告草稿和月报入口"),
+        profile: () => simplePage("我的", "个人资料、知识库和系统设置"),
+        serviceForm: () => simplePage("服务记录", "记录本次驻校服务动作、结果和后续待办")
+      };
+      document.getElementById("screen").innerHTML = (routes[app.page] || dashboard)();
+      renderTabs();
+      renderState();
+      if (app.toast) {
+        const oldToast = app.toast;
+        setTimeout(() => {
+          if (app.toast === oldToast) {
+            app.toast = "";
+            render();
+          }
+        }, 1400);
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
