@@ -9,6 +9,7 @@
 - 数据库结构说明：[docs/DATABASE_SCHEMA.md](/Users/apple/Desktop/智慧校本运营小程序/docs/DATABASE_SCHEMA.md)
 - MySQL 建表草案：[database/schema.sql](/Users/apple/Desktop/智慧校本运营小程序/database/schema.sql)
 - MVP 数据库建表脚本：[database/mvp_schema.sql](/Users/apple/Desktop/智慧校本运营小程序/database/mvp_schema.sql)
+- 后端 MVP 工程：[backend/README.md](/Users/apple/Desktop/智慧校本运营小程序/backend/README.md)
 - 角色命名说明：[docs/ROLE_DEFINITION.md](/Users/apple/Desktop/智慧校本运营小程序/docs/ROLE_DEFINITION.md)
 - MVP 接口、页面、数据库映射：[docs/MVP_API_PAGE_DB_MAP.md](/Users/apple/Desktop/智慧校本运营小程序/docs/MVP_API_PAGE_DB_MAP.md)
 - 原生微信小程序工程：
@@ -67,6 +68,9 @@
 ├── database/
 │   ├── schema.sql
 │   └── mvp_schema.sql
+├── backend/
+│   ├── package.json
+│   └── src/
 ├── docs/
 │   ├── DATABASE_SCHEMA.md
 │   ├── MVP_API_PAGE_DB_MAP.md
