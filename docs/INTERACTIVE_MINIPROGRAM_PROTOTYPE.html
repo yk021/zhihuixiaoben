@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PROTOTYPE - 豫慧学智慧校本运营小程序交互原型</title>
+  <title>PROTOTYPE - 校本运营服务小程序交互原型</title>
   <!-- PROTOTYPE: Interactive mini-program flow prototype for the today-first resident service workflow. Throwaway validation artifact. -->
   <style>
     :root {
@@ -199,6 +199,10 @@
       gap: 8px;
     }
 
+    .service-actions {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
     .action {
       min-height: 74px;
       padding: 10px 6px;
@@ -210,6 +214,30 @@
       color: #fff;
       border-color: var(--green);
       background: var(--green);
+    }
+
+    .step-card {
+      margin-top: 10px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdfd;
+    }
+
+    .photo-list {
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .photo-item {
+      padding: 7px 9px;
+      border-radius: 8px;
+      color: var(--green);
+      background: var(--green-soft);
+      font-size: 12px;
+      font-weight: 750;
+      line-height: 1.35;
     }
 
     .flow {
@@ -284,6 +312,20 @@
     .btn.danger {
       border-color: var(--red);
       background: var(--red);
+    }
+
+    .theme-regional {
+      --green: #1a5f9e;
+      --green-soft: #dfefff;
+    }
+
+    .theme-admin {
+      --green: #c45a12;
+      --green-soft: #fff0e2;
+    }
+
+    .page-back {
+      margin-bottom: 14px;
     }
 
     .bottom-nav {
@@ -381,7 +423,24 @@
       page: "dashboard",
       selectedSchoolId: 1,
       selectedTicketId: 101,
+      selectedReportId: 501,
+      selectedKnowledgeId: 701,
+      currentRole: "resident_manager",
       toast: "",
+      knowledgeQuery: "",
+      roles: [
+        { key: "resident_manager", name: "驻校服务人员", desc: "记录服务、处理工单、生成服务报告" },
+        { key: "regional_manager", name: "区域经理", desc: "查看区域学校、审核报告、跟进风险" },
+        { key: "admin", name: "系统管理员", desc: "维护用户、学校、模板和权限配置" }
+      ],
+      reportDraft: {
+        schoolId: 1,
+        type: "每周服务报告",
+        period: "2026年第30周",
+        includeService: true,
+        includeTickets: true,
+        includeDelivery: true
+      },
       deliveryDraft: {
         schoolId: 1,
         date: "2026-07-29",
@@ -393,6 +452,22 @@
         pagesPerSet: 12,
         studentCount: 420
       },
+      dailyServiceDraft: {
+        schoolId: 1,
+        date: "2026-07-30",
+        arrival: "08:00",
+        departure: "17:30",
+        checkedItems: ["设备巡检", "教师答疑", "工单跟进"],
+        photos: {
+          "设备巡检": ["设备巡检照片.jpg"]
+        },
+        location: null,
+        locationStatus: "未读取",
+        teacherSupportCount: 6,
+        ticketFollowCount: 2,
+        summary: "完成早读前设备巡检，协助数学组查看作业数据，跟进扫描识别异常工单。",
+        issues: "九年级数学答题卡存在定位偏移，已现场校准并继续观察。"
+      },
       messageDraft: {
         schoolId: 1,
         sender: "九年级数学组 王老师",
@@ -402,9 +477,22 @@
       deliveryRecords: [
         { id: 401, schoolId: 1, schoolName: "郑州市第十八中学", date: "2026-07-28", grade: "高一", subject: "数学", materialType: "学案", paperType: "16K", content: "暑期衔接练习讲义", pagesPerSet: 12, studentCount: 420, totalPages: 5040 }
       ],
+      dailyServiceRecords: [
+        { id: 201, schoolId: 1, schoolName: "郑州市第十八中学", date: "2026-07-29", checkedItems: ["设备巡检", "教师答疑", "数据查看", "工单跟进"], photos: { "设备巡检": ["设备巡检照片.jpg"] }, teacherSupportCount: 8, ticketFollowCount: 3, summary: "完成常规驻校日报，核心服务事项已闭环。", issues: "暂无重大异常" }
+      ],
       tickets: [
         { id: 101, schoolId: 1, schoolName: "郑州市第十八中学", title: "扫描仪批量识别失败", priority: "P2", status: "处理中", sla: "warning", due: "剩余 1小时20分", desc: "九年级数学作业扫描后部分答题卡识别失败，影响上午讲评。", logs: ["已响应，正在现场排查扫描参数", "确认纸张定位偏移，已重新校准设备"] },
         { id: 102, schoolId: 3, schoolName: "开封祥符高级中学", title: "教师端讲评报告加载慢", priority: "P3", status: "待受理", sla: "overdue", due: "已超时 18分", desc: "英语组打开班级讲评报告时加载超过 30 秒。", logs: ["工单已创建，等待负责人受理"] }
+      ],
+      reports: [
+        { id: 501, schoolId: 1, schoolName: "郑州市第十八中学", type: "每周服务报告", period: "2026年第30周", status: "草稿", serviceCount: 1, ticketCount: 1, deliveryPages: 5040, highlights: ["完成标准化驻校服务日报 1 份", "扫描识别异常已现场校准", "完成高一数学学案配送 5040 页"], risks: ["错题重练率连续两周低于阶段目标"], suggestion: "建议下周围绕错题重练流程组织一次数学组专项培训。" },
+        { id: 502, schoolId: 3, schoolName: "开封祥符高级中学", type: "每周服务报告", period: "2026年第30周", status: "待审核", serviceCount: 0, ticketCount: 1, deliveryPages: 0, highlights: ["教师端讲评报告加载慢问题已进入跟进"], risks: ["平台日活下降 24%，教师反馈减少"], suggestion: "建议区域经理协同驻校人员做一次校内使用复盘。" }
+      ],
+      knowledgeItems: [
+        { id: 701, category: "设备巡检", title: "扫描仪日常巡检标准流程", tags: ["设备", "巡检", "拍照"], updatedAt: "2026-07-28", readCount: 36, summary: "用于驻校服务人员每天到校后完成扫描设备检查、留痕和异常上报。", steps: ["确认扫描仪电源、网络和连接状态正常", "检查进纸器、玻璃面板、定位挡板是否清洁", "使用样张完成一次测试扫描", "拍摄设备巡检照片并记录异常"] },
+        { id: 702, category: "工单处理", title: "答题卡识别失败处理指引", tags: ["扫描", "识别失败", "工单"], updatedAt: "2026-07-26", readCount: 52, summary: "当教师反馈答题卡识别失败时，用于快速判断纸张、定位、模板和设备问题。", steps: ["确认失败范围是单班级还是多班级", "检查答题卡方向、定位点和纸张是否偏移", "重新校准扫描设备并测试样张", "仍无法恢复时创建工单并附原始反馈"] },
+        { id: 703, category: "教师支持", title: "讲评报告使用辅导话术", tags: ["教师答疑", "讲评报告"], updatedAt: "2026-07-24", readCount: 28, summary: "帮助驻校服务人员面向学科教师讲解讲评报告入口、核心数据和课堂使用方式。", steps: ["先确认教师当前使用场景", "演示班级报告、学生名单和错题分布", "引导教师选择一道高频错题做讲评", "记录教师后续需要跟进的问题"] },
+        { id: 704, category: "报告沉淀", title: "每周服务报告素材整理规范", tags: ["报告", "周报", "沉淀"], updatedAt: "2026-07-22", readCount: 19, summary: "用于把本周服务记录、工单、配送和风险问题整理成周报素材。", steps: ["核对本周服务日报是否完整", "筛选已闭环和未闭环工单", "汇总资料配送页数和涉及年级学科", "提炼一条服务亮点和一条风险建议"] }
       ]
     };
 
@@ -441,18 +529,35 @@
       return "tag-green";
     }
 
+    function currentRole() {
+      return app.roles.find(role => role.key === app.currentRole) || app.roles[0];
+    }
+
+    function isRegionalAdmin() {
+      return app.currentRole === "regional_manager";
+    }
+
+    function isSystemAdmin() {
+      return app.currentRole === "admin";
+    }
+
     function shell(content) {
+      const themeClass = isSystemAdmin() ? "theme-admin" : isRegionalAdmin() ? "theme-regional" : "";
       return `
-        <div class="topbar">
-          <div class="brand">豫慧学运营</div>
-          <div class="date">2026-07-29</div>
+        <div class="${themeClass}">
+          <div class="topbar">
+            <div class="brand">校本运营服务</div>
+            <div class="date">2026-07-29</div>
+          </div>
+          ${app.toast ? `<div class="card"><div class="title">${app.toast}</div></div>` : ""}
+          ${content}
         </div>
-        ${app.toast ? `<div class="card"><div class="title">${app.toast}</div></div>` : ""}
-        ${content}
       `;
     }
 
     function dashboard() {
+      if (isSystemAdmin()) return adminDashboard();
+      if (isRegionalAdmin()) return regionalDashboard();
       const activeTickets = app.tickets.filter(t => t.status !== "已关闭");
       const riskTickets = activeTickets.filter(t => t.sla !== "normal");
       const totalPages = app.deliveryRecords.reduce((sum, item) => sum + item.totalPages, 0);
@@ -488,7 +593,7 @@
           <div class="section-title">快捷动作</div>
           <div class="actions">
             <button class="action primary" onclick="setPage('ticketDraft')">建工单</button>
-            <button class="action" onclick="setPage('serviceForm')">记服务</button>
+            <button class="action" onclick="openService(1)">记服务</button>
             <button class="action" onclick="setPage('delivery')">配送</button>
             <button class="action" onclick="setPage('schools')">学校</button>
           </div>
@@ -496,7 +601,83 @@
       `);
     }
 
+    function adminDashboard() {
+      const enabledUsers = app.roles.length + schools.length;
+      const templates = ["标准服务日报", "每周服务报告", "消息转工单规则", "资料配送统计"];
+      return shell(`
+        <section class="hero"><h1>张明，先看系统配置和基础数据</h1><p>系统管理员 · 用户、学校、模板和权限配置</p></section>
+        <section class="section grid-4">
+          <div class="metric"><strong>${enabledUsers}</strong><span>启用账号</span></div>
+          <div class="metric"><strong>${schools.length}</strong><span>学校档案</span></div>
+          <div class="metric"><strong>${templates.length}</strong><span>业务模板</span></div>
+          <div class="metric"><strong>0</strong><span>异常配置</span></div>
+        </section>
+        <section class="section">
+          <div class="section-title">系统管理</div>
+          <div class="actions">
+            <button class="action primary" onclick="setPage('schools')">学校配置</button>
+            <button class="action" onclick="setPage('reports')">模板配置</button>
+            <button class="action" onclick="setPage('profile')">账号权限</button>
+            <button class="action" onclick="setPage('knowledge')">知识库</button>
+          </div>
+        </section>
+        <section class="section">
+          <div class="section-title">配置清单</div>
+          ${templates.map(item => `
+            <article class="card">
+              <div class="row">
+                <div><div class="title">${item}</div><div class="muted">已启用 · 最近更新 2026-07-29</div></div>
+                <span class="tag tag-green">正常</span>
+              </div>
+            </article>
+          `).join("")}
+        </section>
+      `);
+    }
+
+    function regionalDashboard() {
+      const activeTickets = app.tickets.filter(t => t.status !== "已关闭");
+      const riskTickets = activeTickets.filter(t => t.sla !== "normal");
+      const riskSchools = schools.filter(s => s.health !== "green");
+      const pendingReports = app.reports.filter(r => r.status === "待审核");
+      return shell(`
+        <section class="hero"><h1>张明，先看区域风险和待审核事项</h1><p>区域经理 · 郑州驻校组 · 管理 ${schools.length} 所学校</p></section>
+        <section class="section grid-4">
+          <div class="metric"><strong>${schools.length}</strong><span>管理学校</span></div>
+          <div class="metric"><strong>${riskSchools.length}</strong><span>风险学校</span></div>
+          <div class="metric"><strong>${pendingReports.length}</strong><span>待审核报告</span></div>
+          <div class="metric"><strong>${riskTickets.length}</strong><span>SLA 风险</span></div>
+        </section>
+        <section class="section">
+          <div class="section-title"><span>需要关注</span><button class="more" onclick="setPage('schools')">看学校</button></div>
+          <div class="flow">
+            ${pendingReports.map(r => `
+              <div class="flow-item"><div class="dot"></div><article class="card" onclick="openReport(${r.id})">
+                <div class="row"><div><div class="muted">报告审核</div><div class="title">${r.schoolName}</div><div class="muted">${r.type} · ${r.period}</div></div><span class="tag tag-blue">${r.status}</span></div>
+              </article></div>
+            `).join("")}
+            ${riskSchools.map(s => `
+              <div class="flow-item"><div class="dot"></div><article class="card" onclick="setPage('schoolDetail',{selectedSchoolId:${s.id}})">
+                <div class="row"><div><div class="muted">学校风险</div><div class="title">${s.name}</div><div class="muted">${s.alertReason}</div></div><span class="tag ${tagClass(s.health)}">${s.healthText}</span></div>
+              </article></div>
+            `).join("")}
+          </div>
+        </section>
+        <section class="section">
+          <div class="section-title">管理动作</div>
+          <div class="actions">
+            <button class="action primary" onclick="setPage('reports')">审报告</button>
+            <button class="action" onclick="setPage('schools')">管学校</button>
+            <button class="action" onclick="setPage('tickets')">看工单</button>
+            <button class="action" onclick="setPage('knowledge')">知识库</button>
+          </div>
+        </section>
+      `);
+    }
+
     function schoolsPage() {
+      if (isSystemAdmin()) return adminSchoolsPage();
+      if (isRegionalAdmin()) return regionalSchoolsPage();
       return shell(`
         <section class="hero"><h1>学校</h1><p>查看负责学校的风险、服务和工单情况</p></section>
         <section class="section">
@@ -507,6 +688,67 @@
                 <span class="tag ${tagClass(s.health)}">${s.healthText}</span>
               </div>
               <div class="muted" style="margin-top:10px">${s.alertReason}</div>
+            </article>
+          `).join("")}
+        </section>
+      `);
+    }
+
+    function adminSchoolsPage() {
+      return shell(`
+        <section class="hero"><h1>学校配置</h1><p>维护学校档案、服务负责人、区域归属和启用状态</p></section>
+        <section class="section grid-4">
+          <div class="metric"><strong>${schools.length}</strong><span>学校档案</span></div>
+          <div class="metric"><strong>3</strong><span>服务人员</span></div>
+          <div class="metric"><strong>2</strong><span>区域组织</span></div>
+          <div class="metric"><strong>0</strong><span>停用学校</span></div>
+        </section>
+        <section class="section"><button class="btn">新增学校</button></section>
+        <section class="section">
+          <div class="section-title">学校档案</div>
+          ${schools.map(s => `
+            <article class="card" onclick="setPage('schoolDetail',{selectedSchoolId:${s.id}})">
+              <div class="row">
+                <div><div class="title">${s.name}</div><div class="muted">${s.area} · ${s.stage} · 服务人员 ${s.manager}</div></div>
+                <span class="tag tag-green">启用</span>
+              </div>
+              <div class="muted" style="margin-top:10px">健康度：${s.healthText} · 本月服务 ${s.serviceCount} 次</div>
+            </article>
+          `).join("")}
+        </section>
+      `);
+    }
+
+    function regionalSchoolsPage() {
+      const riskSchools = schools.filter(s => s.health !== "green");
+      return shell(`
+        <section class="hero"><h1>区域学校</h1><p>按健康度、驻校人员和风险原因管理区域交付</p></section>
+        <section class="section grid-4">
+          <div class="metric"><strong>${schools.length}</strong><span>全部学校</span></div>
+          <div class="metric"><strong>${riskSchools.length}</strong><span>风险学校</span></div>
+          <div class="metric"><strong>3</strong><span>驻校人员</span></div>
+          <div class="metric"><strong>${app.reports.filter(r => r.status === "待审核").length}</strong><span>待审报告</span></div>
+        </section>
+        <section class="section">
+          <div class="section-title">学校风险排行</div>
+          ${schools.map(s => `
+            <article class="card" onclick="setPage('schoolDetail',{selectedSchoolId:${s.id}})">
+              <div class="row">
+                <div><div class="title">${s.name}</div><div class="muted">${s.area} · ${s.stage} · 驻校 ${s.manager}</div></div>
+                <span class="tag ${tagClass(s.health)}">${s.healthText}</span>
+              </div>
+              <div class="muted" style="margin-top:10px">${s.alertReason}</div>
+            </article>
+          `).join("")}
+        </section>
+        <section class="section">
+          <div class="section-title">驻校人员</div>
+          ${schools.map(s => `
+            <article class="card">
+              <div class="row">
+                <div><div class="title">${s.manager}</div><div class="muted">负责 ${s.name} · 本月服务 ${s.serviceCount} 次</div></div>
+                <span class="tag ${tagClass(s.health)}">${s.healthText}</span>
+              </div>
             </article>
           `).join("")}
         </section>
@@ -524,16 +766,66 @@
         </section>
         <section class="section">
           <div class="actions">
-            <button class="action primary" onclick="setPage('serviceForm')">记服务</button>
-            <button class="action" onclick="setPage('delivery')">资料配送</button>
-            <button class="action" onclick="setPage('ticketDraft')">群消息建单</button>
-            <button class="action" onclick="setPage('tickets')">看工单</button>
+            ${isSystemAdmin() ? `
+              <button class="action primary">编辑学校</button>
+              <button class="action">配置人员</button>
+              <button class="action">权限范围</button>
+              <button class="action" onclick="setPage('schools')">返回配置</button>
+            ` : isRegionalAdmin() ? `
+              <button class="action primary" onclick="setPage('reports')">看报告</button>
+              <button class="action" onclick="setPage('tickets')">看工单</button>
+              <button class="action" onclick="setPage('reportCreate')">生成报告</button>
+              <button class="action" onclick="setPage('schools')">返回区域</button>
+            ` : `
+              <button class="action primary" onclick="openService(${s.id})">记服务</button>
+              <button class="action" onclick="setPage('delivery')">资料配送</button>
+              <button class="action" onclick="setPage('ticketDraft')">消息建单</button>
+              <button class="action" onclick="setPage('tickets')">看工单</button>
+            `}
           </div>
         </section>
         <section class="section"><div class="section-title">近期记录</div>
-          ${app.deliveryRecords.filter(r => r.schoolId === s.id).map(r => `
-            <article class="card"><div class="title">${r.grade}${r.subject}${r.materialType}</div><div class="muted">${r.paperType} · ${r.pagesPerSet}页/套 · ${r.studentCount}人 · ${r.totalPages}页</div></article>
-          `).join("") || `<article class="card"><div class="muted">暂无配送记录</div></article>`}
+          ${[
+            ...app.dailyServiceRecords.filter(r => r.schoolId === s.id).map(r => `<article class="card"><div class="title">每日标准化服务日报</div><div class="muted">标准化服务 · ${r.checkedItems.length}项 · 教师支持${r.teacherSupportCount}次 · ${r.date}</div></article>`),
+            ...app.deliveryRecords.filter(r => r.schoolId === s.id).map(r => `<article class="card"><div class="title">${r.grade}${r.subject}${r.materialType}</div><div class="muted">资料配送 · ${r.paperType} · ${r.pagesPerSet}页/套 · ${r.studentCount}人 · ${r.totalPages}页</div></article>`)
+          ].join("") || `<article class="card"><div class="muted">暂无近期记录</div></article>`}
+        </section>
+      `);
+    }
+
+    function dailyServiceFormPage() {
+      const draft = app.dailyServiceDraft;
+      const items = ["设备巡检", "教师答疑", "数据查看", "工单跟进", "管理沟通", "教研支持"];
+      return shell(`
+        <div class="page-back"><button class="btn secondary" onclick="setPage('dashboard')">返回工作台</button></div>
+        <section class="hero"><h1>每日标准化服务记录</h1><p>用日报模式记录当天驻校服务完成情况</p></section>
+        <section class="section card">
+          ${selectDailyServiceField("schoolId", "学校", schools.map(s => [s.id, s.name]), draft.schoolId)}
+          ${inputDailyServiceField("date", "服务日期", draft.date)}
+          <div class="grid-2">${inputDailyServiceField("arrival", "到校时间", draft.arrival, "time")}${inputDailyServiceField("departure", "离校时间", draft.departure, "time")}</div>
+          ${dailyLocationCard()}
+        </section>
+        <section class="section card">
+          <div class="section-title">今日标准服务项</div>
+          <div class="actions service-actions">
+            ${items.map(item => dailyCheckItem(item)).join("")}
+          </div>
+          ${draft.checkedItems.includes("设备巡检") ? `
+            <div class="section-title" style="margin-top:16px">设备巡检照片</div>
+            ${dailyPhotoStep("设备巡检")}
+          ` : `<div class="muted" style="margin-top:12px">只有选择设备巡检时需要上传现场照片。</div>`}
+        </section>
+        <section class="section card">
+          <div class="grid-2">
+            ${inputDailyServiceField("teacherSupportCount", "教师支持次数", draft.teacherSupportCount, "number")}
+            ${inputDailyServiceField("ticketFollowCount", "工单跟进数", draft.ticketFollowCount, "number")}
+          </div>
+          ${textareaDailyServiceField("summary", "今日服务总结", draft.summary)}
+          ${textareaDailyServiceField("issues", "异常问题", draft.issues)}
+        </section>
+        <section class="section grid-2">
+          <button class="btn secondary" onclick="setPage('dashboard')">取消</button>
+          <button class="btn" onclick="submitDailyService()">提交日报</button>
         </section>
       `);
     }
@@ -565,11 +857,11 @@
     function ticketDraftPage() {
       const draft = app.messageDraft;
       return shell(`
-        <section class="hero"><h1>群消息转工单</h1><p>复制教师服务群反馈，识别为工单草稿后再确认</p></section>
+        <section class="hero"><h1>消息转工单</h1><p>复制教师反馈消息，识别为工单草稿后再确认</p></section>
         <section class="section card">
-          ${selectField("msgSchoolId", "学校", schools.map(s => [s.id, s.name]), draft.schoolId)}
-          ${inputMsgField("sender", "群消息来源", draft.sender)}
-          ${textareaMsgField("raw", "原始群消息", draft.raw)}
+          ${selectMsgField("schoolId", "学校", schools.map(s => [s.id, s.name]), draft.schoolId)}
+          ${inputMsgField("sender", "消息来源", draft.sender)}
+          ${textareaMsgField("raw", "原始消息", draft.raw)}
         </section>
         <section class="section grid-2">
           <button class="btn secondary" onclick="fillSample()">填入示例</button>
@@ -591,7 +883,7 @@
     function ticketsPage() {
       return shell(`
         <section class="hero"><h1>工单</h1><p>从教师反馈到处理闭环</p></section>
-        <section class="section"><button class="btn" onclick="setPage('ticketDraft')">从群消息生成工单</button></section>
+        <section class="section"><button class="btn" onclick="setPage('ticketDraft')">从消息生成工单</button></section>
         <section class="section">
           ${app.tickets.map(t => `
             <article class="card" onclick="openTicket(${t.id})">
@@ -619,6 +911,246 @@
       `);
     }
 
+    function reportsPage() {
+      if (isSystemAdmin()) return adminReportsPage();
+      const drafts = app.reports.filter(r => r.status === "草稿").length;
+      const review = app.reports.filter(r => r.status === "待审核").length;
+      const published = app.reports.filter(r => r.status === "已发布").length;
+      const reportTitle = isRegionalAdmin() ? "报告审核" : "报告";
+      const reportDesc = isRegionalAdmin() ? "审核驻校服务人员提交的每周服务报告，确认后发布给校方查看" : "自动汇总驻校服务、工单和配送数据，生成学校服务报告草稿";
+      const sectionTitle = isRegionalAdmin() ? "待审核和区域报告" : "我的报告";
+      const list = isRegionalAdmin() ? [...app.reports].sort((a, b) => Number(b.status === "待审核") - Number(a.status === "待审核")) : app.reports;
+      return shell(`
+        <section class="hero"><h1>${reportTitle}</h1><p>${reportDesc}</p></section>
+        <section class="section grid-4">
+          <div class="metric"><strong>${app.reports.length}</strong><span>全部报告</span></div>
+          <div class="metric"><strong>${drafts}</strong><span>草稿</span></div>
+          <div class="metric"><strong>${review}</strong><span>待审核</span></div>
+          <div class="metric"><strong>${published}</strong><span>已发布</span></div>
+        </section>
+        <section class="section"><button class="btn" onclick="setPage('reportCreate')">${isRegionalAdmin() ? "代生成报告草稿" : "生成报告草稿"}</button></section>
+        <section class="section">
+          <div class="section-title">${sectionTitle}</div>
+          ${list.map(r => `
+            <article class="card" onclick="openReport(${r.id})">
+              <div class="row">
+                <div><div class="title">${r.schoolName}</div><div class="muted">${r.type} · ${r.period}</div></div>
+                <span class="tag ${reportStatusClass(r.status)}">${r.status}</span>
+              </div>
+              <div class="muted" style="margin-top:10px">服务 ${r.serviceCount} 次 · 工单 ${r.ticketCount} 个 · 配送 ${r.deliveryPages} 页</div>
+            </article>
+          `).join("")}
+        </section>
+      `);
+    }
+
+    function adminReportsPage() {
+      const templates = [
+        { name: "每周服务报告模板", scope: "驻校服务/区域经理", status: "启用", updatedAt: "2026-07-29" },
+        { name: "标准化服务日报模板", scope: "驻校服务人员", status: "启用", updatedAt: "2026-07-29" },
+        { name: "季度业务回顾模板", scope: "区域经理", status: "启用", updatedAt: "2026-07-26" },
+        { name: "资料配送统计模板", scope: "驻校服务人员", status: "启用", updatedAt: "2026-07-24" }
+      ];
+      return shell(`
+        <section class="hero"><h1>模板配置</h1><p>维护报告、日报、配送和工单识别模板，控制不同身份可用范围</p></section>
+        <section class="section grid-4">
+          <div class="metric"><strong>${templates.length}</strong><span>模板总数</span></div>
+          <div class="metric"><strong>4</strong><span>已启用</span></div>
+          <div class="metric"><strong>0</strong><span>待发布</span></div>
+          <div class="metric"><strong>3</strong><span>角色范围</span></div>
+        </section>
+        <section class="section"><button class="btn">新增模板</button></section>
+        <section class="section">
+          <div class="section-title">业务模板</div>
+          ${templates.map(item => `
+            <article class="card">
+              <div class="row">
+                <div><div class="title">${item.name}</div><div class="muted">${item.scope} · 更新于 ${item.updatedAt}</div></div>
+                <span class="tag tag-green">${item.status}</span>
+              </div>
+            </article>
+          `).join("")}
+        </section>
+      `);
+    }
+
+    function reportCreatePage() {
+      const draft = app.reportDraft;
+      return shell(`
+        <div class="page-back"><button class="btn secondary" onclick="setPage('reports')">返回报告</button></div>
+        <section class="hero"><h1>生成报告草稿</h1><p>选择学校、周期和引用数据，自动生成可编辑报告</p></section>
+        <section class="section card">
+          ${selectReportField("schoolId", "学校", schools.map(s => [s.id, s.name]), draft.schoolId)}
+          ${selectReportField("type", "报告类型", ["每周服务报告","季度业务回顾"].map(x => [x,x]), draft.type)}
+          ${inputReportField("period", "报告周期", draft.period)}
+        </section>
+        <section class="section card">
+          <div class="section-title">引用数据</div>
+          ${reportCheckField("includeService", "标准化服务记录", draft.includeService)}
+          ${reportCheckField("includeTickets", "工单处理情况", draft.includeTickets)}
+          ${reportCheckField("includeDelivery", "资料配送统计", draft.includeDelivery)}
+        </section>
+        <section class="section grid-2">
+          <button class="btn secondary" onclick="setPage('reports')">取消</button>
+          <button class="btn" onclick="generateReport()">生成草稿</button>
+        </section>
+      `);
+    }
+
+    function reportDetailPage() {
+      const r = app.reports.find(item => item.id === app.selectedReportId) || app.reports[0];
+      const actionText = r.status === "草稿"
+        ? "提交审核"
+        : (isRegionalAdmin() || isSystemAdmin())
+          ? "审核发布"
+          : "等待审核";
+      return shell(`
+        <div class="page-back"><button class="btn secondary" onclick="setPage('reports')">返回报告</button></div>
+        <section class="hero"><h1>${r.type}</h1><p>${r.schoolName} · ${r.period}</p></section>
+        <section class="section grid-2">
+          <div class="metric"><strong>${r.serviceCount}</strong><span>服务记录</span></div>
+          <div class="metric"><strong>${r.ticketCount}</strong><span>工单数量</span></div>
+        </section>
+        <section class="section grid-2">
+          <div class="metric"><strong>${r.deliveryPages}</strong><span>配送页数</span></div>
+          <div class="metric"><strong>${r.status}</strong><span>报告状态</span></div>
+        </section>
+        <section class="section card">
+          <div class="section-title">服务亮点</div>
+          ${r.highlights.map(text => `<div class="muted" style="margin-bottom:8px">${text}</div>`).join("")}
+        </section>
+        <section class="section card">
+          <div class="section-title">风险问题</div>
+          ${r.risks.map(text => `<div class="muted" style="margin-bottom:8px">${text}</div>`).join("") || `<div class="muted">暂无风险问题</div>`}
+        </section>
+        <section class="section card">
+          <div class="section-title">改进建议</div>
+          <div class="muted">${r.suggestion}</div>
+        </section>
+        <section class="section grid-2">
+          <button class="btn secondary" onclick="setPage('reportCreate')">重新生成</button>
+          <button class="btn" onclick="advanceReport()">${actionText}</button>
+        </section>
+      `);
+    }
+
+    function profilePage() {
+      const recent = app.knowledgeItems.slice(0, 2);
+      const role = currentRole();
+      const scopeText = isSystemAdmin() ? "管理系统配置" : isRegionalAdmin() ? "管理 3 所学校" : "负责 3 所学校";
+      return shell(`
+        <section class="hero"><h1>我的</h1><p>个人资料、知识库和系统设置</p></section>
+        <section class="section card" onclick="setPage('roleSwitch')">
+          <div class="row">
+            <div><div class="title">张明</div><div class="muted">${role.name} · 郑州驻校组 · ${scopeText}</div></div>
+            <span class="tag tag-green">在岗</span>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <div><div class="muted">当前身份</div><div class="title">${role.name}</div></div>
+            <span class="tag tag-blue">${app.roles.length > 1 ? "可切换" : "单身份"}</span>
+          </div>
+        </section>
+        <section class="section">
+          <article class="card" onclick="setPage('knowledge')">
+            <div class="row">
+              <div><div class="title">知识库</div><div class="muted">查看设备巡检、工单处理、教师支持和报告沉淀标准方法</div></div>
+              <span class="tag tag-blue">${app.knowledgeItems.length} 条</span>
+            </div>
+          </article>
+          <article class="card">
+            <div class="row">
+              <div><div class="title">${isSystemAdmin() ? "账号权限" : "系统设置"}</div><div class="muted">${isSystemAdmin() ? "维护用户、角色和学校权限范围" : "账号、通知和小程序基础配置"}</div></div>
+              <span class="tag ${isSystemAdmin() ? "tag-green" : "tag-yellow"}">${isSystemAdmin() ? "可配置" : "预留"}</span>
+            </div>
+          </article>
+        </section>
+        <section class="section">
+          <div class="section-title">常用知识</div>
+          ${recent.map(item => knowledgeCard(item)).join("")}
+        </section>
+      `);
+    }
+
+    function roleSwitchPage() {
+      return shell(`
+        <div class="page-back"><button class="btn secondary" onclick="setPage('profile')">返回我的</button></div>
+        <section class="hero"><h1>身份切换</h1><p>切换后工作台、学校、报告和工单权限会按身份变化</p></section>
+        <section class="section">
+          ${app.roles.map(role => `
+            <article class="card" onclick="switchRole('${role.key}')">
+              <div class="row">
+                <div><div class="title">${role.name}</div><div class="muted">${role.desc}</div></div>
+                <span class="tag ${app.currentRole === role.key ? "tag-green" : "tag-blue"}">${app.currentRole === role.key ? "当前" : "切换"}</span>
+              </div>
+            </article>
+          `).join("")}
+        </section>
+        <section class="section card">
+          <div class="title">后续预留身份</div>
+          <div class="muted" style="margin-top:8px">校方管理者、学校教师第一版暂不开放，后续按账号权限开放。</div>
+        </section>
+      `);
+    }
+
+    function knowledgePage() {
+      const query = app.knowledgeQuery.trim();
+      const items = app.knowledgeItems.filter(item => {
+        const text = `${item.category} ${item.title} ${item.tags.join(" ")} ${item.summary}`;
+        return !query || text.includes(query);
+      });
+      const categories = [...new Set(app.knowledgeItems.map(item => item.category))];
+      return shell(`
+        <div class="page-back"><button class="btn secondary" onclick="setPage('profile')">返回我的</button></div>
+        <section class="hero"><h1>知识库</h1><p>把驻校服务高频问题沉淀成可复用处理方法</p></section>
+        <section class="section card">
+          <label><div class="label">搜索知识</div><input class="field" value="${app.knowledgeQuery}" placeholder="输入设备、工单、报告等关键词" oninput="app.knowledgeQuery=this.value; render();"></label>
+        </section>
+        <section class="section">
+          <div class="actions service-actions">
+            ${categories.map(name => `<button class="action" onclick="app.knowledgeQuery='${name}'; render();">${name}</button>`).join("")}
+          </div>
+        </section>
+        <section class="section">
+          <div class="section-title"><span>知识条目</span><span class="muted">${items.length} 条</span></div>
+          ${items.map(item => knowledgeCard(item)).join("") || `<article class="card"><div class="muted">没有找到匹配知识</div></article>`}
+        </section>
+      `);
+    }
+
+    function knowledgeDetailPage() {
+      const item = app.knowledgeItems.find(k => k.id === app.selectedKnowledgeId) || app.knowledgeItems[0];
+      return shell(`
+        <div class="page-back"><button class="btn secondary" onclick="setPage('knowledge')">返回知识库</button></div>
+        <section class="hero"><h1>${item.title}</h1><p>${item.category} · 更新于 ${item.updatedAt}</p></section>
+        <section class="section card">
+          <div class="section-title">适用场景</div>
+          <div class="muted">${item.summary}</div>
+        </section>
+        <section class="section card">
+          <div class="section-title">处理步骤</div>
+          ${item.steps.map((step, index) => `<div class="step-card"><div class="title">${index + 1}. ${step}</div></div>`).join("")}
+        </section>
+        <section class="section card">
+          <div class="section-title">标签</div>
+          <div class="actions service-actions">
+            ${item.tags.map(tag => `<button class="action" onclick="app.knowledgeQuery='${tag}'; setPage('knowledge');">${tag}</button>`).join("")}
+          </div>
+        </section>
+      `);
+    }
+
+    function knowledgeCard(item) {
+      return `
+        <article class="card" onclick="openKnowledge(${item.id})">
+          <div class="row">
+            <div><div class="title">${item.title}</div><div class="muted">${item.category} · ${item.updatedAt} · ${item.readCount} 次查看</div></div>
+            <span class="tag tag-blue">${item.tags[0]}</span>
+          </div>
+          <div class="muted" style="margin-top:10px">${item.summary}</div>
+        </article>
+      `;
+    }
+
     function simplePage(title, desc) {
       return shell(`<section class="hero"><h1>${title}</h1><p>${desc}</p></section><section class="section card"><div class="muted">该模块原型已预留。</div></section>`);
     }
@@ -643,6 +1175,169 @@
       return `<label><div class="label">${label}</div><textarea class="field" oninput="app.messageDraft.${key}=this.value; renderState();">${value}</textarea></label>`;
     }
 
+    function selectMsgField(key, label, options, value) {
+      return `<label><div class="label">${label}</div><select class="field" onchange="app.messageDraft.${key}=this.value; render();">${options.map(([v, t]) => `<option value="${v}" ${String(v) === String(value) ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
+    }
+
+    function inputReportField(key, label, value) {
+      return `<label><div class="label">${label}</div><input class="field" value="${value}" oninput="app.reportDraft.${key}=this.value; renderState();"></label>`;
+    }
+
+    function selectReportField(key, label, options, value) {
+      return `<label><div class="label">${label}</div><select class="field" onchange="app.reportDraft.${key}=this.value; render();">${options.map(([v, t]) => `<option value="${v}" ${String(v) === String(value) ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
+    }
+
+    function reportCheckField(key, label, value) {
+      return `<label class="row" style="margin-top:12px"><span class="title">${label}</span><input type="checkbox" ${value ? "checked" : ""} onchange="app.reportDraft.${key}=this.checked; renderState();"></label>`;
+    }
+
+    function inputDailyServiceField(key, label, value, type = "text") {
+      return `<label><div class="label">${label}</div><input class="field" type="${type}" value="${value}" oninput="app.dailyServiceDraft.${key}=this.value; renderState();"></label>`;
+    }
+
+    function selectDailyServiceField(key, label, options, value) {
+      return `<label><div class="label">${label}</div><select class="field" onchange="app.dailyServiceDraft.${key}=this.value; render();">${options.map(([v, t]) => `<option value="${v}" ${String(v) === String(value) ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
+    }
+
+    function textareaDailyServiceField(key, label, value) {
+      return `<label><div class="label">${label}</div><textarea class="field" oninput="app.dailyServiceDraft.${key}=this.value; renderState();">${value}</textarea></label>`;
+    }
+
+    function dailyCheckItem(item) {
+      const checked = app.dailyServiceDraft.checkedItems.includes(item);
+      return `<button class="action ${checked ? "primary" : ""}" onclick="toggleDailyItem('${item}')">${item}</button>`;
+    }
+
+    function dailyPhotoStep(item) {
+      const photos = app.dailyServiceDraft.photos[item] || [];
+      return `
+        <div class="step-card">
+          <div class="row">
+            <div><div class="title">${item}</div><div class="muted">上传设备现场照片，可多选</div></div>
+            <span class="tag ${photos.length ? "tag-green" : "tag-red"}">${photos.length ? `${photos.length} 张` : "缺照片"}</span>
+          </div>
+          <input class="field" type="file" accept="image/*" multiple onchange="captureDailyPhotos('${item}', this.files)">
+          <div class="photo-list">
+            ${photos.map(name => `<div class="photo-item">${name}</div>`).join("") || `<div class="muted">尚未上传照片</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function dailyLocationCard() {
+      const location = app.dailyServiceDraft.location;
+      const status = app.dailyServiceDraft.locationStatus;
+      return `
+        <div class="step-card">
+          <div class="row">
+            <div><div class="title">打卡地点</div><div class="muted">${location ? formatLocation(location) : status}</div></div>
+            <span class="tag ${location ? "tag-green" : "tag-red"}">${location ? "已读取" : "必填"}</span>
+          </div>
+          ${location ? `<div class="muted" style="margin-top:8px">坐标：${locationDetail(location)}</div>` : ""}
+          <button class="btn" style="width:100%; margin-top:12px" onclick="readRealtimeLocation()">读取实时地点</button>
+          <div class="muted" style="margin-top:8px">提交日报前必须读取当前位置，并通过高德地图逆解析为位置名称。</div>
+        </div>
+      `;
+    }
+
+    function formatLocation(location) {
+      return `${location.name} · 高德地图 · 精度 ${Math.round(location.accuracy)}米 · ${location.readAt}`;
+    }
+
+    function locationDetail(location) {
+      return `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)} · ${location.formattedAddress}`;
+    }
+
+    function reverseGeocodeLocation(latitude, longitude) {
+      const school = schools.find(s => Number(s.id) === Number(app.dailyServiceDraft.schoolId)) || schools[0];
+      const amapMock = {
+        1: {
+          name: "郑州市第十八中学南门",
+          formattedAddress: "河南省郑州市二七区郑州市第十八中学南门附近"
+        },
+        2: {
+          name: "兰考第二高级中学校门口",
+          formattedAddress: "河南省开封市兰考县兰考第二高级中学校门口附近"
+        },
+        3: {
+          name: "开封祥符高级中学服务点",
+          formattedAddress: "河南省开封市祥符区开封祥符高级中学服务点附近"
+        }
+      };
+      return amapMock[school.id] || {
+        name: `${school.name}服务点`,
+        formattedAddress: `${school.area}${school.name}附近`
+      };
+    }
+
+    function toggleDailyItem(item) {
+      const list = app.dailyServiceDraft.checkedItems;
+      app.dailyServiceDraft.checkedItems = list.includes(item) ? list.filter(x => x !== item) : [...list, item];
+      if (!app.dailyServiceDraft.photos[item]) app.dailyServiceDraft.photos[item] = [];
+      render();
+    }
+
+    function captureDailyPhotos(item, files) {
+      app.dailyServiceDraft.photos[item] = Array.from(files).map(file => file.name);
+      render();
+    }
+
+    function readRealtimeLocation() {
+      if (!navigator.geolocation) {
+        app.dailyServiceDraft.location = null;
+        app.dailyServiceDraft.locationStatus = "当前浏览器不支持实时定位";
+        render();
+        return;
+      }
+      app.dailyServiceDraft.locationStatus = "正在读取实时地点...";
+      render();
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          const regeo = reverseGeocodeLocation(position.coords.latitude, position.coords.longitude);
+          app.dailyServiceDraft.location = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            accuracy: position.coords.accuracy,
+            provider: "amap",
+            regeoStatus: "success",
+            name: regeo.name,
+            formattedAddress: regeo.formattedAddress,
+            readAt: new Date().toLocaleString("zh-CN", { hour12: false })
+          };
+          app.dailyServiceDraft.locationStatus = "高德地图已解析实时地点";
+          render();
+        },
+        error => {
+          app.dailyServiceDraft.location = null;
+          app.dailyServiceDraft.locationStatus = `实时地点读取失败：${error.message}`;
+          render();
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function submitDailyService() {
+      const d = app.dailyServiceDraft;
+      if (!d.location) {
+        app.toast = "请先读取实时打卡地点";
+        render();
+        return;
+      }
+      const missingEquipmentPhoto = d.checkedItems.includes("设备巡检") && !(d.photos["设备巡检"] || []).length;
+      if (missingEquipmentPhoto) {
+        app.toast = "请先上传设备巡检照片";
+        render();
+        return;
+      }
+      const school = schools.find(s => Number(s.id) === Number(d.schoolId));
+      const record = { id: Date.now(), schoolId: Number(d.schoolId), schoolName: school.name, date: d.date, arrival: d.arrival, departure: d.departure, location: d.location, checkedItems: [...d.checkedItems], photos: { "设备巡检": d.photos["设备巡检"] || [] }, teacherSupportCount: Number(d.teacherSupportCount), ticketFollowCount: Number(d.ticketFollowCount), summary: d.summary, issues: d.issues };
+      app.dailyServiceRecords.unshift(record);
+      const schoolItem = schools.find(s => s.id === record.schoolId);
+      schoolItem.serviceCount += 1;
+      app.toast = "标准化服务日报已提交";
+      setPage("dashboard");
+    }
+
     function submitDelivery() {
       const d = app.deliveryDraft;
       const school = schools.find(s => Number(s.id) === Number(d.schoolId));
@@ -650,6 +1345,61 @@
       app.deliveryRecords.unshift(record);
       app.toast = `配送记录已提交：${record.totalPages} 页`;
       setPage("dashboard");
+    }
+
+    function reportStatusClass(status) {
+      if (status === "已发布") return "tag-green";
+      if (status === "待审核") return "tag-blue";
+      return "tag-yellow";
+    }
+
+    function generateReport() {
+      const d = app.reportDraft;
+      const school = schools.find(s => Number(s.id) === Number(d.schoolId));
+      const serviceItems = d.includeService ? app.dailyServiceRecords.filter(r => r.schoolId === school.id) : [];
+      const ticketItems = d.includeTickets ? app.tickets.filter(t => t.schoolId === school.id) : [];
+      const deliveryItems = d.includeDelivery ? app.deliveryRecords.filter(r => r.schoolId === school.id) : [];
+      const deliveryPages = deliveryItems.reduce((sum, item) => sum + item.totalPages, 0);
+      const report = {
+        id: Date.now(),
+        schoolId: school.id,
+        schoolName: school.name,
+        type: d.type,
+        period: d.period,
+        status: "草稿",
+        serviceCount: serviceItems.length,
+        ticketCount: ticketItems.length,
+        deliveryPages,
+        highlights: [
+          `累计形成标准化服务日报 ${serviceItems.length} 份`,
+          `跟进处理学校工单 ${ticketItems.length} 个`,
+          deliveryPages ? `完成纸质资料配送 ${deliveryPages} 页` : "本周期暂无资料配送记录"
+        ],
+        risks: school.health === "green" ? [] : [school.alertReason],
+        suggestion: school.health === "red" ? "建议区域经理介入，制定专项提升计划并跟进周度复盘。" : "建议继续围绕高频服务问题形成标准动作，沉淀可复用服务经验。"
+      };
+      app.reports.unshift(report);
+      app.selectedReportId = report.id;
+      app.toast = "报告草稿已生成";
+      setPage("reportDetail");
+    }
+
+    function advanceReport() {
+      const report = app.reports.find(r => r.id === app.selectedReportId);
+      if (report.status === "草稿") {
+        report.status = "待审核";
+        app.toast = "报告已提交审核";
+      } else if (report.status === "待审核") {
+        if (isRegionalAdmin() || isSystemAdmin()) {
+          report.status = "已发布";
+          app.toast = "报告已发布";
+        } else {
+          app.toast = "请切换区域经理或系统管理员审核发布";
+        }
+      } else {
+        app.toast = "报告已是发布状态";
+      }
+      render();
     }
 
     function fillSample() {
@@ -676,7 +1426,7 @@
     function confirmTicket() {
       if (!app.messageDraft.parsed) recognizeMessage();
       const school = schools.find(s => Number(s.id) === Number(app.messageDraft.schoolId));
-      const ticket = { id: Date.now(), schoolId: school.id, schoolName: school.name, title: app.messageDraft.parsed.title, priority: app.messageDraft.parsed.priority, status: "待受理", sla: "warning", due: "剩余 2小时", desc: app.messageDraft.raw, logs: ["由群消息草稿确认生成工单"] };
+      const ticket = { id: Date.now(), schoolId: school.id, schoolName: school.name, title: app.messageDraft.parsed.title, priority: app.messageDraft.parsed.priority, status: "待受理", sla: "warning", due: "剩余 2小时", desc: app.messageDraft.raw, logs: ["由消息草稿确认生成工单"] };
       app.tickets.unshift(ticket);
       app.selectedTicketId = ticket.id;
       app.toast = "工单已生成";
@@ -687,9 +1437,30 @@
       setPage("ticketDetail", { selectedTicketId: id });
     }
 
+    function openReport(id) {
+      setPage("reportDetail", { selectedReportId: id });
+    }
+
+    function openKnowledge(id) {
+      setPage("knowledgeDetail", { selectedKnowledgeId: id });
+    }
+
+    function switchRole(roleKey) {
+      const role = app.roles.find(item => item.key === roleKey);
+      if (!role) return;
+      app.currentRole = roleKey;
+      app.toast = `已切换为${role.name}`;
+      setPage("profile");
+    }
+
     function openDelivery(schoolId) {
       app.deliveryDraft.schoolId = schoolId;
       setPage("delivery");
+    }
+
+    function openService(schoolId) {
+      app.dailyServiceDraft.schoolId = schoolId;
+      setPage("dailyServiceForm");
     }
 
     function addTicketLog() {
@@ -709,7 +1480,9 @@
     }
 
     function renderTabs() {
-      document.getElementById("tabs").innerHTML = tabs.map(([key, label]) => `<button class="tab ${app.page === key ? "active" : ""}" onclick="setPage('${key}')">${label}</button>`).join("");
+      const tabsEl = document.getElementById("tabs");
+      tabsEl.className = `bottom-nav ${isSystemAdmin() ? "theme-admin" : isRegionalAdmin() ? "theme-regional" : ""}`;
+      tabsEl.innerHTML = tabs.map(([key, label]) => `<button class="tab ${app.page === key ? "active" : ""}" onclick="setPage('${key}')">${label}</button>`).join("");
     }
 
     function renderState() {
@@ -717,8 +1490,16 @@
         page: app.page,
         selectedSchool: schoolName(app.selectedSchoolId),
         selectedTicketId: app.selectedTicketId,
+        selectedReportId: app.selectedReportId,
+        selectedKnowledgeId: app.selectedKnowledgeId,
+        currentRole: currentRole().name,
+        knowledgeQuery: app.knowledgeQuery,
+        reportDraft: app.reportDraft,
+        dailyServiceDraft: app.dailyServiceDraft,
         deliveryDraft: app.deliveryDraft,
         messageParsed: app.messageDraft.parsed,
+        reportCount: app.reports.length,
+        dailyServiceRecordCount: app.dailyServiceRecords.length,
         deliveryRecordCount: app.deliveryRecords.length,
         ticketCount: app.tickets.length
       };
@@ -735,9 +1516,14 @@
         ticketDraft: ticketDraftPage,
         tickets: ticketsPage,
         ticketDetail,
-        reports: () => simplePage("报告", "服务报告草稿和月报入口"),
-        profile: () => simplePage("我的", "个人资料、知识库和系统设置"),
-        serviceForm: () => simplePage("服务记录", "记录本次驻校服务动作、结果和后续待办")
+        reports: reportsPage,
+        reportCreate: reportCreatePage,
+        reportDetail: reportDetailPage,
+        profile: profilePage,
+        roleSwitch: roleSwitchPage,
+        knowledge: knowledgePage,
+        knowledgeDetail: knowledgeDetailPage,
+        dailyServiceForm: dailyServiceFormPage
       };
       document.getElementById("screen").innerHTML = (routes[app.page] || dashboard)();
       renderTabs();

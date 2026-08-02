@@ -80,7 +80,7 @@ app.get("/api/my-schools", async (req: AuthedRequest, res) => {
      FROM schools s
      ${where}
      LEFT JOIN users u ON u.id = s.resident_manager_id
-     LEFT JOIN service_records sr
+     LEFT JOIN daily_service_records sr
        ON sr.school_id = s.id
       AND sr.service_date >= DATE_FORMAT(CURRENT_DATE, '%Y-%m-01')
      LEFT JOIN tickets t ON t.school_id = s.id
@@ -109,7 +109,7 @@ app.get("/api/schools/:id", async (req: AuthedRequest, res) => {
      FROM schools s
      LEFT JOIN users resident ON resident.id = s.resident_manager_id
      LEFT JOIN users regional ON regional.id = s.regional_manager_id
-     LEFT JOIN service_records sr
+     LEFT JOIN daily_service_records sr
        ON sr.school_id = s.id
       AND sr.service_date >= DATE_FORMAT(CURRENT_DATE, '%Y-%m-01')
      LEFT JOIN tickets t ON t.school_id = s.id
@@ -121,17 +121,17 @@ app.get("/api/schools/:id", async (req: AuthedRequest, res) => {
   res.json(school);
 });
 
-app.get("/api/schools/:id/service-records", async (req: AuthedRequest, res) => {
+app.get("/api/schools/:id/daily-service-records", async (req: AuthedRequest, res) => {
   const user = getCurrentUser(req);
   const schoolId = Number(req.params.id);
   await assertSchoolAccess(user, schoolId);
 
   const items = await queryMany(
-    `SELECT sr.*, u.name AS creator_name
-     FROM service_records sr
-     JOIN users u ON u.id = sr.creator_id
-     WHERE sr.school_id = :schoolId
-     ORDER BY sr.service_date DESC, sr.id DESC
+    `SELECT dsr.*, u.name AS creator_name
+     FROM daily_service_records dsr
+     JOIN users u ON u.id = dsr.creator_id
+     WHERE dsr.school_id = :schoolId
+     ORDER BY dsr.service_date DESC, dsr.id DESC
      LIMIT 50`,
     { schoolId }
   );
@@ -139,34 +139,96 @@ app.get("/api/schools/:id/service-records", async (req: AuthedRequest, res) => {
   res.json({ items });
 });
 
-app.post("/api/service-records", async (req: AuthedRequest, res) => {
+app.post("/api/location/amap-regeo", async (req: AuthedRequest, res) => {
+  const body = z.object({
+    latitude: z.number(),
+    longitude: z.number(),
+    accuracy: z.number().nonnegative()
+  }).parse(req.body);
+
+  const result = await reverseGeocodeWithAmap(body.latitude, body.longitude, body.accuracy);
+  res.json(result);
+});
+
+app.post("/api/daily-service-records", async (req: AuthedRequest, res) => {
   const user = getCurrentUser(req);
   if (!canCreateOperationalRecord(user)) {
-    res.status(403).json({ message: "无创建服务记录权限" });
+    res.status(403).json({ message: "无创建每日服务记录权限" });
     return;
   }
 
-  const body = z.object({
-    school_id: z.number(),
-    record_type: z.string(),
-    service_target: z.string().optional(),
-    title: z.string().optional(),
-    content: z.string().min(1),
-    result: z.string().optional(),
-    next_action: z.string().optional(),
-    service_date: z.string()
-  }).parse(req.body);
+  const body = dailyServiceInputSchema.parse(req.body);
 
   await assertSchoolAccess(user, body.school_id);
+  if (body.location.provider !== "amap" || body.location.regeo_status !== "success") {
+    res.status(400).json({ message: "请先完成高德地图实时地点解析" });
+    return;
+  }
+
   const [result] = await pool.execute(
-    `INSERT INTO service_records
-       (school_id, record_type, service_target, title, content, result, next_action, service_date, creator_id)
+    `INSERT INTO daily_service_records
+       (school_id, service_date, arrival_time, departure_time,
+        checkin_latitude, checkin_longitude, checkin_accuracy, checkin_provider,
+        checkin_address_name, checkin_formatted_address, checkin_regeo_status, checkin_read_at,
+        standard_items_json, teacher_support_count, ticket_follow_count, summary, issues, creator_id)
      VALUES
-       (:school_id, :record_type, :service_target, :title, :content, :result, :next_action, :service_date, :creator_id)`,
-    dbParams({ ...body, creator_id: user.id })
+       (:school_id, :service_date, :arrival_time, :departure_time,
+        :checkin_latitude, :checkin_longitude, :checkin_accuracy, :checkin_provider,
+        :checkin_address_name, :checkin_formatted_address, :checkin_regeo_status, :checkin_read_at,
+        :standard_items_json, :teacher_support_count, :ticket_follow_count, :summary, :issues, :creator_id)`,
+    dbParams({
+      school_id: body.school_id,
+      service_date: body.service_date,
+      arrival_time: body.arrival_time,
+      departure_time: body.departure_time,
+      checkin_latitude: body.location.latitude,
+      checkin_longitude: body.location.longitude,
+      checkin_accuracy: body.location.accuracy,
+      checkin_provider: body.location.provider,
+      checkin_address_name: body.location.address_name,
+      checkin_formatted_address: body.location.formatted_address,
+      checkin_regeo_status: body.location.regeo_status,
+      checkin_read_at: body.location.read_at,
+      standard_items_json: JSON.stringify(body.standard_items),
+      teacher_support_count: body.teacher_support_count,
+      ticket_follow_count: body.ticket_follow_count,
+      summary: body.summary,
+      issues: body.issues,
+      creator_id: user.id
+    })
   );
 
   res.status(201).json({ id: insertId(result), status: "submitted" });
+});
+
+app.post("/api/daily-service-records/:id/photos", async (req: AuthedRequest, res) => {
+  const user = getCurrentUser(req);
+  const recordId = Number(req.params.id);
+  const body = z.object({
+    photo_type: z.string().default("equipment_inspection"),
+    file_url: z.string().min(1),
+    file_name: z.string().optional()
+  }).parse(req.body);
+
+  const record = await queryOne<{ school_id: number }>(
+    `SELECT school_id FROM daily_service_records WHERE id = :recordId`,
+    { recordId }
+  );
+  if (!record) {
+    res.status(404).json({ message: "每日服务记录不存在" });
+    return;
+  }
+  await assertSchoolAccess(user, record.school_id);
+
+  const [result] = await pool.execute(
+    `INSERT INTO service_record_photos
+       (daily_service_record_id, photo_type, file_url, file_name, uploader_id)
+     VALUES
+       (:recordId, :photo_type, :file_url, :file_name, :uploader_id)`,
+    dbParams({ recordId, ...body, file_name: body.file_name ?? null, uploader_id: user.id })
+  );
+
+  res.status(201).json({ id: insertId(result) });
 });
 
 app.get("/api/schools/:id/delivery-records", async (req: AuthedRequest, res) => {
@@ -224,7 +286,7 @@ app.post("/api/delivery-records", async (req: AuthedRequest, res) => {
        (school_id, delivery_date, grade, subject, material_type, paper_type, content, pages_per_set, student_count, creator_id, remark)
      VALUES
        (:school_id, :delivery_date, :grade, :subject, :material_type, :paper_type, :content, :pages_per_set, :student_count, :creator_id, :remark)`,
-    dbParams({ ...body, creator_id: user.id })
+    dbParams({ ...body, remark: body.remark ?? null, creator_id: user.id })
   );
 
   res.status(201).json({
@@ -262,7 +324,7 @@ app.post("/api/tickets", async (req: AuthedRequest, res) => {
        (ticket_no, school_id, title, ticket_type, source_type, priority, description, impact_scope, submitter_name, assignee_id)
      VALUES
        (:ticket_no, :school_id, :title, :ticket_type, :source_type, :priority, :description, :impact_scope, :submitter_name, :assignee_id)`,
-    dbParams({ ticket_no: ticketNo, ...body })
+    dbParams(ticketParams({ ticket_no: ticketNo, ...body }))
   );
 
   res.status(201).json({ id: insertId(result), ticket_no: ticketNo, status: "pending" });
@@ -290,6 +352,8 @@ app.post("/api/ticket-drafts/from-message", async (req: AuthedRequest, res) => {
         :parsed_title, :parsed_ticket_type, :parsed_priority, :parsed_description, :parsed_impact_scope, :confidence, :creator_id)`,
     dbParams({
       ...body,
+      sender_name: body.sender_name ?? null,
+      sender_role: body.sender_role ?? null,
       message_time: body.message_time || null,
       ...parsed,
       creator_id: user.id
@@ -314,7 +378,7 @@ app.post("/api/ticket-drafts/:id/confirm", async (req: AuthedRequest, res) => {
          (ticket_no, school_id, title, ticket_type, source_type, source_ref, priority, description, impact_scope, submitter_name, assignee_id)
        VALUES
          (:ticket_no, :school_id, :title, :ticket_type, 'copy_text', :source_ref, :priority, :description, :impact_scope, :submitter_name, :assignee_id)`,
-      dbParams({ ticket_no: ticketNo, source_ref: String(draftId), ...body })
+      dbParams(ticketParams({ ticket_no: ticketNo, source_ref: String(draftId), ...body }))
     );
     const ticketId = insertId(ticketResult);
 
@@ -326,7 +390,7 @@ app.post("/api/ticket-drafts/:id/confirm", async (req: AuthedRequest, res) => {
     );
     await conn.execute(
       `INSERT INTO ticket_logs (ticket_id, operator_id, operator_name, action, to_status, content)
-       VALUES (:ticketId, :userId, :userName, 'create', 'pending', '由群消息草稿确认生成工单')`,
+       VALUES (:ticketId, :userId, :userName, 'create', 'pending', '由消息草稿确认生成工单')`,
       dbParams({ ticketId, userId: user.id, userName: user.name })
     );
 
@@ -449,6 +513,131 @@ app.get("/api/regional/overview", async (req: AuthedRequest, res) => {
   res.json({ summary, schools });
 });
 
+app.get("/api/reports", async (req: AuthedRequest, res) => {
+  const user = getCurrentUser(req);
+  const schoolId = req.query.school_id ? Number(req.query.school_id) : null;
+  if (schoolId) {
+    await assertSchoolAccess(user, schoolId);
+  }
+
+  const whereSchool = schoolId ? "AND r.school_id = :schoolId" : "";
+  const accessJoin = canAccessAllSchools(user) || schoolId
+    ? ""
+    : `JOIN user_school_relations usr
+         ON usr.school_id = r.school_id
+        AND usr.user_id = :userId
+        AND usr.status = 'active'`;
+
+  const items = await queryMany(
+    `SELECT r.*, s.name AS school_name, creator.name AS creator_name, reviewer.name AS reviewer_name
+     FROM reports r
+     JOIN schools s ON s.id = r.school_id
+     ${accessJoin}
+     JOIN users creator ON creator.id = r.creator_id
+     LEFT JOIN users reviewer ON reviewer.id = r.reviewer_id
+     WHERE 1 = 1 ${whereSchool}
+     ORDER BY r.period_start DESC, r.id DESC
+     LIMIT 50`,
+    { userId: user.id, schoolId }
+  );
+
+  res.json({ items });
+});
+
+app.post("/api/reports", async (req: AuthedRequest, res) => {
+  const user = getCurrentUser(req);
+  if (!canCreateOperationalRecord(user)) {
+    res.status(403).json({ message: "无创建报告权限" });
+    return;
+  }
+
+  const body = reportInputSchema.parse(req.body);
+  await assertSchoolAccess(user, body.school_id);
+
+  const [result] = await pool.execute(
+    `INSERT INTO reports
+       (school_id, report_type, period_label, period_start, period_end, title,
+        content_json, source_json, summary, creator_id)
+     VALUES
+       (:school_id, :report_type, :period_label, :period_start, :period_end, :title,
+        :content_json, :source_json, :summary, :creator_id)`,
+    dbParams({
+      ...body,
+      period_label: body.period_label ?? null,
+      content_json: JSON.stringify(body.content || {}),
+      source_json: JSON.stringify(body.sources || {}),
+      summary: body.summary ?? null,
+      creator_id: user.id
+    })
+  );
+
+  const reportId = insertId(result);
+  await pool.execute(
+    `INSERT INTO report_logs (report_id, operator_id, action, content)
+     VALUES (:reportId, :userId, 'create', '创建每周服务报告草稿')`,
+    dbParams({ reportId, userId: user.id })
+  );
+
+  res.status(201).json({ id: reportId, status: "draft" });
+});
+
+app.patch("/api/reports/:id/status", async (req: AuthedRequest, res) => {
+  const user = getCurrentUser(req);
+  const reportId = Number(req.params.id);
+  const body = z.object({
+    status: z.enum(["draft", "pending_review", "rejected", "published", "archived"]),
+    review_comment: z.string().optional()
+  }).parse(req.body);
+
+  const report = await queryOne<{ school_id: number }>(
+    `SELECT school_id FROM reports WHERE id = :reportId`,
+    { reportId }
+  );
+  if (!report) {
+    res.status(404).json({ message: "报告不存在" });
+    return;
+  }
+  await assertSchoolAccess(user, report.school_id);
+  if (["published", "rejected"].includes(body.status) && !["admin", "regional_manager"].includes(user.role_code)) {
+    res.status(403).json({ message: "只有区域经理或系统管理员可以审核报告" });
+    return;
+  }
+
+  await pool.execute(
+    `UPDATE reports
+     SET status = :status,
+         reviewer_id = CASE WHEN :reviewerId IS NULL THEN reviewer_id ELSE :reviewerId END,
+         review_comment = :review_comment,
+         reviewed_at = CASE WHEN :status IN ('published', 'rejected') THEN NOW() ELSE reviewed_at END,
+         published_at = CASE WHEN :status = 'published' THEN NOW() ELSE published_at END
+     WHERE id = :reportId`,
+    dbParams({
+      status: body.status,
+      reviewerId: ["published", "rejected"].includes(body.status) ? user.id : null,
+      review_comment: body.review_comment,
+      reportId
+    })
+  );
+  await pool.execute(
+    `INSERT INTO report_logs (report_id, operator_id, action, content)
+     VALUES (:reportId, :userId, :action, :content)`,
+    dbParams({ reportId, userId: user.id, action: body.status, content: body.review_comment || "" })
+  );
+
+  res.json({ id: reportId, status: body.status });
+});
+
+app.get("/api/knowledge", async (_req: AuthedRequest, res) => {
+  const items = await queryMany(
+    `SELECT id, category, title, summary, tags_json, source_type, status, version_no, view_count, published_at, updated_at
+     FROM knowledge_items
+     WHERE status = 'published'
+     ORDER BY updated_at DESC, id DESC
+     LIMIT 50`
+  );
+  res.json({ items });
+});
+
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof z.ZodError) {
     res.status(400).json({ message: "参数错误", issues: err.issues });
@@ -471,10 +660,46 @@ const ticketInputSchema = z.object({
   assignee_id: z.number().optional()
 });
 
+const locationSchema = z.object({
+  provider: z.literal("amap"),
+  address_name: z.string().min(1),
+  formatted_address: z.string().min(1),
+  latitude: z.number(),
+  longitude: z.number(),
+  accuracy: z.number().nonnegative(),
+  regeo_status: z.literal("success"),
+  read_at: z.string().min(1)
+});
+
+const dailyServiceInputSchema = z.object({
+  school_id: z.number(),
+  service_date: z.string(),
+  arrival_time: z.string(),
+  departure_time: z.string(),
+  location: locationSchema,
+  standard_items: z.array(z.string()).min(1),
+  teacher_support_count: z.number().int().nonnegative().default(0),
+  ticket_follow_count: z.number().int().nonnegative().default(0),
+  summary: z.string().optional(),
+  issues: z.string().optional()
+});
+
+const reportInputSchema = z.object({
+  school_id: z.number(),
+  report_type: z.string().default("weekly"),
+  period_label: z.string().optional(),
+  period_start: z.string(),
+  period_end: z.string(),
+  title: z.string().min(1),
+  content: z.record(z.unknown()).optional(),
+  sources: z.record(z.unknown()).optional(),
+  summary: z.string().optional()
+});
+
 function roleName(roleCode: string): string {
   const names: Record<string, string> = {
     admin: "系统管理员",
-    regional_manager: "区域项目经理",
+    regional_manager: "区域经理",
     resident_manager: "驻校服务人员",
     school_admin: "校方管理者",
     teacher: "学校教师",
@@ -485,15 +710,72 @@ function roleName(roleCode: string): string {
 
 function permissionsFor(roleCode: string): string[] {
   if (roleCode === "admin") {
-    return ["school:view_all", "service_record:create", "delivery:create", "ticket:create", "ticket:process"];
+    return ["school:view_all", "daily_service_record:create", "delivery:create", "ticket:create", "ticket:process", "report:review"];
   }
   if (roleCode === "regional_manager") {
-    return ["school:view_region", "service_record:create", "delivery:create", "ticket:create", "ticket:process"];
+    return ["school:view_region", "daily_service_record:create", "delivery:create", "ticket:create", "ticket:process", "report:review"];
   }
   if (roleCode === "resident_manager") {
-    return ["school:view", "service_record:create", "delivery:create", "ticket:create", "ticket:process"];
+    return ["school:view", "daily_service_record:create", "delivery:create", "ticket:create", "ticket:process", "report:create"];
   }
   return ["school:view"];
+}
+
+async function reverseGeocodeWithAmap(latitude: number, longitude: number, accuracy: number) {
+  const readAt = new Date().toISOString().slice(0, 19).replace("T", " ");
+  const key = process.env.AMAP_WEB_SERVICE_KEY;
+  if (!key) {
+    return {
+      provider: "amap",
+      address_name: "高德逆解析模拟位置",
+      formatted_address: `高德地图逆解析模拟地址，经纬度 ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`,
+      latitude,
+      longitude,
+      accuracy,
+      regeo_status: "success",
+      read_at: readAt
+    };
+  }
+
+  const url = new URL("https://restapi.amap.com/v3/geocode/regeo");
+  url.searchParams.set("key", key);
+  url.searchParams.set("location", `${longitude},${latitude}`);
+  url.searchParams.set("extensions", "base");
+  url.searchParams.set("radius", String(Math.max(100, Math.ceil(accuracy))));
+  url.searchParams.set("output", "json");
+
+  const response = await fetch(url);
+  const data = await response.json() as {
+    status?: string;
+    info?: string;
+    regeocode?: {
+      formatted_address?: string;
+      addressComponent?: {
+        township?: string;
+        streetNumber?: { street?: string; number?: string };
+      };
+    };
+  };
+
+  if (data.status !== "1" || !data.regeocode?.formatted_address) {
+    const error = new Error(`高德地图逆解析失败：${data.info || "unknown"}`);
+    Object.assign(error, { statusCode: 502 });
+    throw error;
+  }
+
+  const street = data.regeocode.addressComponent?.streetNumber?.street || "";
+  const number = data.regeocode.addressComponent?.streetNumber?.number || "";
+  const township = data.regeocode.addressComponent?.township || "";
+  return {
+    provider: "amap",
+    address_name: `${street}${number}` || township || data.regeocode.formatted_address,
+    formatted_address: data.regeocode.formatted_address,
+    latitude,
+    longitude,
+    accuracy,
+    regeo_status: "success",
+    read_at: readAt
+  };
 }
 
 function createTicketNo(): string {
@@ -501,6 +783,22 @@ function createTicketNo(): string {
   const date = now.toISOString().slice(0, 10).replace(/-/g, "");
   const suffix = String(now.getTime()).slice(-6);
   return `TK${date}${suffix}`;
+}
+
+function ticketParams(params: Record<string, unknown>) {
+  return {
+    ticket_no: params.ticket_no,
+    source_ref: params.source_ref ?? null,
+    school_id: params.school_id,
+    title: params.title,
+    ticket_type: params.ticket_type,
+    source_type: params.source_type,
+    priority: params.priority,
+    description: params.description ?? null,
+    impact_scope: params.impact_scope ?? null,
+    submitter_name: params.submitter_name ?? null,
+    assignee_id: params.assignee_id ?? null
+  };
 }
 
 function parseTicketDraft(message: string) {

@@ -1,12 +1,12 @@
 {
-  "description": "豫慧学智慧校本运营小程序",
+  "description": "校本运营服务小程序",
   "packOptions": {
     "ignore": []
   },
   "setting": {
     "bundle": false,
     "userConfirmedBundleSwitch": false,
-    "urlCheck": true,
+    "urlCheck": false,
     "scopeDataCheck": false,
     "coverView": true,
     "es6": true,
@@ -32,7 +32,6 @@
   "compileType": "miniprogram",
   "libVersion": "latest",
   "appid": "touristappid",
-  "projectname": "yuhuixue-campus-ops",
+  "projectname": "xiaoben-ops-service",
   "condition": {}
 }
-

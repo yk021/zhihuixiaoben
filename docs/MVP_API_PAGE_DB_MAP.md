@@ -22,9 +22,9 @@
 登录
 → 学校权限
 → 学校详情
-→ 服务记录
+→ 每日标准化服务记录
 → 资料配送统计
-→ 群消息转工单草稿
+→ 消息转工单草稿
 → 工单
 → 区域看板
 ```
@@ -35,9 +35,9 @@
 驻校服务人员登录
 → 看到自己负责的学校
 → 点击学校
-→ 新建服务记录
+→ 新建每日标准化服务记录
 → 填写纸质资料配送统计
-→ 复制服务群教师反馈并识别工单草稿
+→ 复制教师反馈消息并识别工单草稿
 → 新建/处理工单
 → 区域经理查看学校服务情况
 ```
@@ -57,8 +57,10 @@ POST /api/auth/wechat-login
 GET  /api/me
 GET  /api/my-schools
 GET  /api/schools/:id
-GET  /api/schools/:id/service-records
-POST /api/service-records
+GET  /api/schools/:id/daily-service-records
+POST /api/location/amap-regeo
+POST /api/daily-service-records
+POST /api/daily-service-records/:id/photos
 GET  /api/schools/:id/delivery-records
 POST /api/delivery-records
 GET  /api/schools/:id/tickets
@@ -125,7 +127,7 @@ GET  /api/regional/overview
   "org_name": "郑州驻校组",
   "permissions": [
     "school:view",
-    "service_record:create",
+    "daily_service_record:create",
     "ticket:create",
     "ticket:process"
   ]
@@ -165,7 +167,7 @@ GET  /api/regional/overview
 
 - `schools`
 - `user_school_relations`
-- `service_records`
+- `daily_service_records`
 - `tickets`
 
 权限规则：
@@ -213,21 +215,20 @@ GET  /api/regional/overview
 
 - `schools`
 - `users`
-- `service_records`
+- `daily_service_records`
 - `tickets`
 
-### 2.3 服务记录
+### 2.3 每日标准化服务记录
 
-#### GET /api/schools/:id/service-records
+#### GET /api/schools/:id/daily-service-records
 
-用途：获取学校服务时间线。
+用途：获取学校每日标准化服务记录。
 
 查询参数：
 
 ```text
 page=1
 page_size=20
-record_type=data_analysis
 start_date=2026-07-01
 end_date=2026-07-31
 ```
@@ -239,13 +240,15 @@ end_date=2026-07-31
   "items": [
     {
       "id": 1001,
-      "record_type": "data_analysis",
-      "record_type_name": "数据分析",
-      "service_target": "teacher",
-      "title": "九年级数学数据分析",
-      "content": "协助数学组分析作业扫描数据",
-      "result": "定位错题重练率偏低问题",
-      "service_date": "2026-07-28",
+      "service_date": "2026-07-30",
+      "arrival_time": "08:00",
+      "departure_time": "17:30",
+      "checkin_address_name": "郑州市第十八中学南门",
+      "checkin_provider": "amap",
+      "standard_items": ["设备巡检", "教师答疑", "工单跟进"],
+      "teacher_support_count": 6,
+      "ticket_follow_count": 2,
+      "summary": "完成设备巡检、教师答疑和工单跟进。",
       "creator": {
         "id": 2,
         "name": "张明"
@@ -262,25 +265,69 @@ end_date=2026-07-31
 
 涉及表：
 
-- `service_records`
+- `daily_service_records`
 - `users`
 
-#### POST /api/service-records
+#### POST /api/location/amap-regeo
 
-用途：驻校服务人员创建服务记录。
+用途：接收小程序实时定位经纬度，由后端调用高德地图逆地理编码，返回位置名称。
+
+请求：
+
+```json
+{
+  "latitude": 34.7466111,
+  "longitude": 113.6253281,
+  "accuracy": 25.5
+}
+```
+
+返回：
+
+```json
+{
+  "provider": "amap",
+  "address_name": "郑州市第十八中学南门",
+  "formatted_address": "河南省郑州市二七区郑州市第十八中学南门附近",
+  "latitude": 34.7466111,
+  "longitude": 113.6253281,
+  "accuracy": 25.5,
+  "regeo_status": "success",
+  "read_at": "2026-07-30 08:02:11"
+}
+```
+
+涉及表：
+
+- 不直接写表；返回结果随 `POST /api/daily-service-records` 保存到 `daily_service_records`
+
+#### POST /api/daily-service-records
+
+用途：驻校服务人员创建每日标准化服务记录。
 
 请求：
 
 ```json
 {
   "school_id": 1,
-  "record_type": "data_analysis",
-  "service_target": "teacher",
-  "title": "九年级数学数据分析",
-  "content": "协助数学组分析作业扫描数据",
-  "result": "定位错题重练率偏低问题",
-  "next_action": "安排一次错题重练专项培训",
-  "service_date": "2026-07-28"
+  "service_date": "2026-07-30",
+  "arrival_time": "08:00",
+  "departure_time": "17:30",
+  "location": {
+    "provider": "amap",
+    "address_name": "郑州市第十八中学南门",
+    "formatted_address": "河南省郑州市二七区郑州市第十八中学南门附近",
+    "latitude": 34.7466111,
+    "longitude": 113.6253281,
+    "accuracy": 25.5,
+    "regeo_status": "success",
+    "read_at": "2026-07-30 08:02:11"
+  },
+  "standard_items": ["设备巡检", "教师答疑", "工单跟进"],
+  "teacher_support_count": 6,
+  "ticket_follow_count": 2,
+  "summary": "完成设备巡检、教师答疑和工单跟进。",
+  "issues": "扫描识别异常已现场校准。"
 }
 ```
 
@@ -295,14 +342,16 @@ end_date=2026-07-31
 
 涉及表：
 
-- `service_records`
+- `daily_service_records`
 - `user_school_relations`
 
 校验规则：
 
 - 当前用户必须有该学校的访问关系。
 - `resident_manager`、`regional_manager`、`admin` 可创建。
-- `teacher` 不允许创建驻校服务记录。
+- `teacher` 不允许创建驻校每日标准化服务记录。
+- `location.provider` 必须为 `amap`，`regeo_status` 必须为 `success`。
+- 勾选“设备巡检”时，必须继续上传至少 1 张巡检照片。
 
 ### 2.4 资料配送统计
 
@@ -534,7 +583,7 @@ page_size=20
 - `schools`
 - `users`
 
-### 2.4.1 群消息生成工单草稿
+### 2.4.1 消息生成工单草稿
 
 #### POST /api/ticket-drafts/from-message
 
@@ -543,7 +592,7 @@ page_size=20
 第一版定位：
 
 ```text
-复制群消息
+复制消息
 → 粘贴到小程序
 → 系统识别工单字段
 → 生成工单草稿
@@ -717,7 +766,7 @@ canceled
 
 #### GET /api/regional/overview
 
-用途：区域项目经理查看所辖学校概览。
+用途：区域经理查看所辖学校概览。
 
 返回：
 
@@ -749,7 +798,7 @@ canceled
 - `schools`
 - `user_school_relations`
 - `users`
-- `service_records`
+- `daily_service_records`
 - `tickets`
 
 权限规则：
@@ -765,7 +814,7 @@ canceled
 工作台
 学校列表
 学校详情
-服务记录表单
+每日标准化服务记录表单
 资料配送统计
 工单列表
 工单详情
@@ -779,8 +828,8 @@ canceled
 | 登录页 | `POST /api/auth/wechat-login` | 微信登录、手机号绑定 |
 | 工作台 | `GET /api/me`、`GET /api/my-schools`、`GET /api/regional/overview` | 根据角色展示不同工作台 |
 | 学校列表 | `GET /api/my-schools` | 展示可访问学校 |
-| 学校详情 | `GET /api/schools/:id`、`GET /api/schools/:id/service-records`、`GET /api/schools/:id/delivery-records`、`GET /api/schools/:id/tickets` | 单校运营总览 |
-| 服务记录表单 | `POST /api/service-records` | 创建驻校服务记录 |
+| 学校详情 | `GET /api/schools/:id`、`GET /api/schools/:id/daily-service-records`、`GET /api/schools/:id/delivery-records`、`GET /api/schools/:id/tickets` | 单校运营总览 |
+| 每日标准化服务记录表单 | `POST /api/daily-service-records` | 创建驻校每日标准化服务记录 |
 | 资料配送统计 | `GET /api/schools/:id/delivery-records`、`POST /api/delivery-records` | 填写纸质资料配送记录并统计总页数 |
 | 工单列表 | `GET /api/schools/:id/tickets` | 学校维度工单列表 |
 | 工单详情 | `GET /api/tickets/:id`、`POST /api/tickets/:id/logs`、`PATCH /api/tickets/:id/status` | 工单处理闭环 |
@@ -795,7 +844,7 @@ canceled
 2. 工作台
 3. 学校列表
 4. 学校详情
-5. 服务记录表单
+5. 每日标准化服务记录表单
 6. 资料配送统计
 7. 工单列表
 8. 工单详情
@@ -810,13 +859,13 @@ canceled
 users
 schools
 user_school_relations
-service_records
+daily_service_records
 delivery_records
 tickets
 ticket_logs
 ```
 
-如果要支持“复制群消息生成工单草稿”，第一阶段需要同时启用：
+如果要支持“复制消息生成工单草稿”，第一阶段需要同时启用：
 
 ```text
 ticket_drafts
@@ -829,10 +878,10 @@ ticket_drafts
 | `users` | 登录、角色 | 存储用户、微信身份、角色 |
 | `schools` | 学校权限、学校详情、区域看板 | 学校档案和当前状态 |
 | `user_school_relations` | 学校权限 | 控制用户能看哪些学校 |
-| `service_records` | 服务记录 | 记录驻校服务人员日常服务 |
+| `daily_service_records` | 每日标准化服务记录 | 记录驻校服务人员日常服务 |
 | `delivery_records` | 资料配送统计 | 记录纸质资料配送日期、年级、学科、资料类型、纸张类型、内容、页数和学生人数 |
 | `tickets` | 工单 | 工单主数据和 SLA 字段 |
-| `ticket_drafts` | 工单草稿 | 保存从群消息识别出的待确认工单 |
+| `ticket_drafts` | 工单草稿 | 保存从消息识别出的待确认工单 |
 | `ticket_logs` | 工单 | 工单处理过程 |
 
 ### 4.2 第二阶段再启用
@@ -847,7 +896,7 @@ reports
 用途：
 
 - `health_assessments`：第二阶段做学校月度健康度。
-- `reports`：第二阶段做月报/季报自动生成。
+- `reports`：第一版做每周服务报告草稿与审核。
 
 ## 5. 第一阶段验收标准
 
@@ -856,20 +905,20 @@ reports
 - 能登录并识别为 `resident_manager`。
 - 只能看到自己负责的学校。
 - 能进入学校详情。
-- 能创建服务记录。
+- 能创建每日标准化服务记录。
 - 能创建工单。
 - 能处理自己负责学校的工单。
 
-### 区域项目经理
+### 区域经理
 
 - 能登录并识别为 `regional_manager`。
 - 能看到所辖学校。
-- 能看到每所学校的服务记录数量和工单数量。
+- 能看到每所学校的每日标准化服务记录数量和工单数量。
 - 能看到黄色/红色学校和超时工单。
 
 ### 数据验证
 
-- 创建服务记录后，`service_records` 有记录。
+- 创建每日标准化服务记录后，`daily_service_records` 有记录。
 - 创建工单后，`tickets` 有记录，`ticket_logs` 同时生成 `create` 记录。
 - 工单状态变化后，`tickets.status` 更新，`ticket_logs` 新增处理记录。
 - 驻校服务人员无法访问未绑定学校的数据。

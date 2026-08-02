@@ -2,7 +2,7 @@
   <view class="section" style="margin-top: 0;">
     <view class="entry-card" bindtap="openDraft">
       <view>
-        <view class="entry-title">从群消息生成工单</view>
+        <view class="entry-title">从消息生成工单</view>
         <view class="muted">复制教师服务群反馈，先生成草稿再确认建单</view>
       </view>
       <view class="entry-arrow">+</view>

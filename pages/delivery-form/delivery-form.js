@@ -1,4 +1,5 @@
 const { schools, deliveryRecords } = require("../../utils/mock");
+const { ensureLogin, request } = require("../../utils/api");
 
 function formatDate(date) {
   const year = date.getFullYear();
@@ -10,6 +11,7 @@ function formatDate(date) {
 Page({
   data: {
     schools: schools.map((item) => item.name),
+    schoolItems: schools.map((item) => ({ id: item.id, name: item.name })),
     schoolIndex: 0,
     deliveryDate: formatDate(new Date()),
     grades: ["高一", "高二", "高三", "初一", "初二", "初三"],
@@ -29,25 +31,65 @@ Page({
   },
 
   onLoad(options) {
-    if (!options.schoolId) {
-      return;
-    }
-    const index = schools.findIndex((item) => item.id === Number(options.schoolId));
-    if (index >= 0) {
+    this.loadSchools(options);
+  },
+
+  async loadSchools(options = {}) {
+    try {
+      await ensureLogin();
+      const data = await request({ url: "/api/my-schools" });
+      const schoolItems = (data.items || []).map((item) => ({ id: item.id, name: item.name }));
+      const schoolIndex = options.schoolId
+        ? Math.max(0, schoolItems.findIndex((item) => item.id === Number(options.schoolId)))
+        : 0;
       this.setData({
-        schoolIndex: index,
-        recentRecords: deliveryRecords.filter((item) => item.schoolId === Number(options.schoolId))
+        schoolItems,
+        schools: schoolItems.map((item) => item.name),
+        schoolIndex
       });
+      await this.loadRecentRecords();
+    } catch (error) {
+      if (!options.schoolId) return;
+      const index = schools.findIndex((item) => item.id === Number(options.schoolId));
+      if (index >= 0) {
+        this.setData({
+          schoolIndex: index,
+          recentRecords: deliveryRecords.filter((item) => item.schoolId === Number(options.schoolId))
+        });
+      }
     }
   },
 
   onPickSchool(event) {
     const schoolIndex = Number(event.detail.value);
-    const schoolId = schools[schoolIndex].id;
+    const schoolId = this.data.schoolItems[schoolIndex].id;
     this.setData({
-      schoolIndex,
-      recentRecords: deliveryRecords.filter((item) => item.schoolId === schoolId)
+      schoolIndex
     });
+    this.loadRecentRecords(schoolId);
+  },
+
+  async loadRecentRecords(schoolId = this.data.schoolItems[this.data.schoolIndex].id) {
+    try {
+      const data = await request({ url: `/api/schools/${schoolId}/delivery-records` });
+      const recentRecords = (data.items || []).map((item) => ({
+        id: item.id,
+        schoolId: item.school_id,
+        schoolName: item.school_name,
+        deliveryDate: String(item.delivery_date || "").slice(0, 10),
+        grade: item.grade,
+        subject: item.subject,
+        materialType: item.material_type,
+        paperType: item.paper_type,
+        content: item.content,
+        pagesPerSet: item.pages_per_set,
+        studentCount: item.student_count,
+        totalPages: item.total_pages
+      }));
+      this.setData({ recentRecords });
+    } catch (error) {
+      this.setData({ recentRecords: deliveryRecords.filter((item) => item.schoolId === schoolId) });
+    }
   },
 
   onPickDate(event) {
@@ -105,11 +147,32 @@ Page({
       return;
     }
 
-    wx.showModal({
-      title: "提交成功",
-      content: `本次配送 ${this.data.totalSets} 套，共 ${this.data.totalPages} 页。`,
-      showCancel: false,
-      success: () => wx.navigateBack()
+    wx.showLoading({ title: "提交中" });
+    request({
+      url: "/api/delivery-records",
+      method: "POST",
+      data: {
+        school_id: this.data.schoolItems[this.data.schoolIndex].id,
+        delivery_date: this.data.deliveryDate,
+        grade: this.data.grades[this.data.gradeIndex],
+        subject: this.data.subjects[this.data.subjectIndex],
+        material_type: this.data.materialTypes[this.data.materialTypeIndex],
+        paper_type: this.data.paperTypes[this.data.paperTypeIndex],
+        content: this.data.content,
+        pages_per_set: Number(this.data.pagesPerSet),
+        student_count: Number(this.data.studentCount)
+      }
+    }).then(() => {
+      wx.hideLoading();
+      wx.showModal({
+        title: "提交成功",
+        content: `本次配送 ${this.data.totalSets} 套，共 ${this.data.totalPages} 页。`,
+        showCancel: false,
+        success: () => wx.navigateBack()
+      });
+    }).catch((error) => {
+      wx.hideLoading();
+      wx.showToast({ title: error.message || "提交失败", icon: "none" });
     });
   }
 });

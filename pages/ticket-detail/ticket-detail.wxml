@@ -42,10 +42,19 @@
   </view>
 
   <view class="section">
+    <view class="section-title">补充进展</view>
+    <textarea
+      class="textarea"
+      value="{{processText}}"
+      bindinput="onProcessInput"
+      placeholder="记录诊断、处理过程或下一步动作"
+    />
+  </view>
+
+  <view class="section">
     <view class="grid-2">
       <view class="btn" bindtap="updateTicket">更新进展</view>
       <view class="btn btn-secondary" bindtap="toKnowledge">查知识库</view>
     </view>
   </view>
 </view>
-
