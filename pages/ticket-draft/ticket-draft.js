@@ -1,4 +1,5 @@
 const { schools } = require("../../utils/mock");
+const { ensureLogin, request } = require("../../utils/api");
 
 function inferPriority(message) {
   if (/全校|无法使用|宕机|紧急|严重|打不开/.test(message)) {
@@ -37,10 +38,22 @@ function buildTitle(message) {
 Page({
   data: {
     schools: schools.map((item) => item.name),
+    schoolItems: schools.map((item) => ({ id: item.id, name: item.name })),
     schoolIndex: 0,
     sender: "",
     rawMessage: "",
     draft: null
+  },
+
+  async onLoad() {
+    try {
+      await ensureLogin();
+      const data = await request({ url: "/api/my-schools" });
+      const schoolItems = (data.items || []).map((item) => ({ id: item.id, name: item.name }));
+      this.setData({ schoolItems, schools: schoolItems.map((item) => item.name) });
+    } catch (error) {
+      this.setData({ schoolItems: schools.map((item) => ({ id: item.id, name: item.name })) });
+    }
   },
 
   onPickSchool(event) {
@@ -66,7 +79,7 @@ Page({
   recognizeDraft() {
     const message = this.data.rawMessage.trim();
     if (!message) {
-      wx.showToast({ title: "请先粘贴群消息", icon: "none" });
+      wx.showToast({ title: "请先粘贴消息", icon: "none" });
       return;
     }
 
@@ -86,22 +99,85 @@ Page({
     this.setData({ draft });
   },
 
+  async recognizeRemoteDraft() {
+    const message = this.data.rawMessage.trim();
+    if (!message) {
+      wx.showToast({ title: "请先粘贴消息", icon: "none" });
+      return;
+    }
+    wx.showLoading({ title: "识别中" });
+    try {
+      await ensureLogin();
+      const school = this.data.schoolItems[this.data.schoolIndex];
+      const data = await request({
+        url: "/api/ticket-drafts/from-message",
+        method: "POST",
+        data: {
+          school_id: school.id,
+          raw_message: message,
+          sender_name: this.data.sender,
+          sender_role: "教师"
+        }
+      });
+      wx.hideLoading();
+      this.setData({
+        draft: {
+          id: data.id,
+          title: data.parsed.parsed_title,
+          type: data.parsed.parsed_ticket_type,
+          priority: data.parsed.parsed_priority,
+          schoolName: school.name,
+          submitter: this.data.sender || "教师反馈",
+          impactScope: data.parsed.parsed_impact_scope,
+          confidence: data.parsed.confidence,
+          description: data.parsed.parsed_description
+        }
+      });
+    } catch (error) {
+      wx.hideLoading();
+      this.recognizeDraft();
+      wx.showToast({ title: "已使用本地识别", icon: "none" });
+    }
+  },
+
   editDraft() {
     wx.showToast({ title: "可在输入区继续修改", icon: "none" });
   },
 
-  confirmTicket() {
+  async confirmTicket() {
     if (!this.data.draft) {
       return;
     }
-
-    wx.showModal({
-      title: "生成工单",
-      content: "已生成工单草稿，正式版本将调用确认接口创建工单并写入处理日志。",
-      showCancel: false,
-      success: () => {
-        wx.switchTab({ url: "/pages/tickets/tickets" });
-      }
-    });
+    if (!this.data.draft.id) {
+      wx.showModal({
+        title: "生成工单",
+        content: "当前是本地识别草稿，请先确认后端服务已启动再生成正式工单。",
+        showCancel: false
+      });
+      return;
+    }
+    wx.showLoading({ title: "生成中" });
+    try {
+      const school = this.data.schoolItems[this.data.schoolIndex];
+      await request({
+        url: `/api/ticket-drafts/${this.data.draft.id}/confirm`,
+        method: "POST",
+        data: {
+          school_id: school.id,
+          title: this.data.draft.title,
+          ticket_type: this.data.draft.type,
+          priority: this.data.draft.priority,
+          description: this.data.draft.description,
+          impact_scope: this.data.draft.impactScope,
+          submitter_name: this.data.draft.submitter
+        }
+      });
+      wx.hideLoading();
+      wx.showToast({ title: "工单已生成", icon: "success" });
+      setTimeout(() => wx.switchTab({ url: "/pages/tickets/tickets" }), 600);
+    } catch (error) {
+      wx.hideLoading();
+      wx.showToast({ title: error.message || "生成失败", icon: "none" });
+    }
   }
 });

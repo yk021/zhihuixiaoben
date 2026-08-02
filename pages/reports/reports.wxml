@@ -1,6 +1,9 @@
 <view class="page">
   <view class="section" style="margin-top: 0;">
-    <view class="section-title">服务报告</view>
+    <view class="section-title">
+      <text>服务报告</text>
+      <text class="section-more" bindtap="createWeeklyReport">生成周报</text>
+    </view>
     <view class="card" wx:for="{{reports}}" wx:key="id" bindtap="previewReport" data-id="{{item.id}}">
       <view class="row">
         <view style="flex: 1;">
@@ -10,7 +13,9 @@
         <view class="tag {{item.status === '已发布' ? 'tag-green' : item.status === '待审核' ? 'tag-yellow' : 'tag-blue'}}">{{item.status}}</view>
       </view>
       <view class="muted" style="margin-top: 16rpx;">{{item.summary}}</view>
+      <view class="action-row" wx:if="{{canReview && item.status !== '已发布'}}">
+        <view class="btn btn-secondary" catchtap="publishReport" data-id="{{item.id}}">审核发布</view>
+      </view>
     </view>
   </view>
 </view>
-

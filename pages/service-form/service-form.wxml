@@ -1,32 +1,92 @@
 <view class="page">
+  <view class="hero compact-hero">
+    <view class="hero-title">每日标准化服务记录</view>
+    <view class="hero-subtitle">用日报模式记录当天驻校服务完成情况</view>
+  </view>
+
   <view class="card">
     <view class="form-label">学校</view>
-    <picker range="{{schools}}" value="{{schoolIndex}}" bindchange="onPickSchool">
-      <view class="picker-box">{{schools[schoolIndex]}}</view>
+    <picker range="{{schoolNames}}" value="{{schoolIndex}}" bindchange="onPickSchool">
+      <view class="picker-box">{{schoolNames[schoolIndex]}}</view>
     </picker>
 
-    <view class="form-label">服务类型</view>
-    <picker range="{{types}}" value="{{typeIndex}}" bindchange="onPickType">
-      <view class="picker-box">{{types[typeIndex]}}</view>
+    <view class="form-label">服务日期</view>
+    <picker mode="date" value="{{serviceDate}}" bindchange="onPickDate">
+      <view class="picker-box">{{serviceDate}}</view>
     </picker>
 
-    <view class="form-label">服务对象</view>
-    <picker range="{{targets}}" value="{{targetIndex}}" bindchange="onPickTarget">
-      <view class="picker-box">{{targets[targetIndex]}}</view>
-    </picker>
+    <view class="grid-2 form-grid">
+      <view>
+        <view class="form-label">到校时间</view>
+        <picker mode="time" value="{{arrivalTime}}" bindchange="onPickArrival">
+          <view class="picker-box">{{arrivalTime}}</view>
+        </picker>
+      </view>
+      <view>
+        <view class="form-label">离校时间</view>
+        <picker mode="time" value="{{departureTime}}" bindchange="onPickDeparture">
+          <view class="picker-box">{{departureTime}}</view>
+        </picker>
+      </view>
+    </view>
 
-    <view class="form-label">服务内容</view>
-    <textarea class="textarea" placeholder="记录本次服务动作、对象和关键过程" />
+    <view class="form-label">打卡地点</view>
+    <view class="entry-card">
+      <view>
+        <view class="entry-title">{{location ? location.address_name : locationStatus}}</view>
+        <view class="muted" wx:if="{{location}}">{{location.formatted_address}}</view>
+      </view>
+      <view class="tag {{location ? 'tag-green' : 'tag-red'}}">{{location ? '已读取' : '必填'}}</view>
+    </view>
+    <view class="btn btn-secondary" bindtap="readLocation">读取实时地点</view>
+  </view>
 
-    <view class="form-label">服务结果</view>
-    <textarea class="textarea" placeholder="记录结果、问题是否解决、数据变化等" />
+  <view class="section card">
+    <view class="section-title">今日标准服务项</view>
+    <view class="quick-grid service-grid">
+      <view
+        wx:for="{{serviceOptions}}"
+        wx:key="name"
+        class="quick-action {{item.checked ? 'quick-action-active' : ''}}"
+        data-item="{{item.name}}"
+        bindtap="toggleItem"
+      >
+        <view class="quick-label">{{item.name}}</view>
+      </view>
+    </view>
 
-    <view class="form-label">后续待办</view>
-    <input class="input" placeholder="例如：周五前完成补训" />
+    <view wx:if="{{serviceOptions[0].checked}}">
+      <view class="form-label">设备巡检照片</view>
+      <view class="entry-card" bindtap="choosePhotos">
+        <view>
+          <view class="entry-title">上传设备现场照片</view>
+          <view class="muted">已选择 {{photos.length}} 张，可多选</view>
+        </view>
+        <view class="entry-arrow">+</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section card">
+    <view class="grid-2 form-grid">
+      <view>
+        <view class="form-label">教师支持次数</view>
+        <input class="input" type="number" value="{{teacherSupportCount}}" bindinput="onTeacherCountInput" />
+      </view>
+      <view>
+        <view class="form-label">工单跟进数</view>
+        <input class="input" type="number" value="{{ticketFollowCount}}" bindinput="onTicketCountInput" />
+      </view>
+    </view>
+
+    <view class="form-label">今日服务总结</view>
+    <textarea class="textarea" value="{{summary}}" bindinput="onSummaryInput" placeholder="填写当天服务完成情况" />
+
+    <view class="form-label">异常问题</view>
+    <textarea class="textarea" value="{{issues}}" bindinput="onIssuesInput" placeholder="填写需要继续跟进的问题" />
   </view>
 
   <view class="section">
-    <view class="btn" bindtap="submit">提交服务记录</view>
+    <view class="btn" bindtap="submit">提交日报</view>
   </view>
 </view>
-

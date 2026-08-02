@@ -1,7 +1,7 @@
 <view class="page">
   <view class="hero compact-hero">
-    <view class="hero-title">群消息转工单</view>
-    <view class="hero-subtitle">复制教师服务群消息，识别后生成工单草稿</view>
+    <view class="hero-title">消息转工单</view>
+    <view class="hero-subtitle">复制教师反馈消息，识别后生成工单草稿</view>
   </view>
 
   <view class="card">
@@ -10,21 +10,21 @@
       <view class="picker-box">{{schools[schoolIndex]}}</view>
     </picker>
 
-    <view class="form-label">群消息来源</view>
+    <view class="form-label">消息来源</view>
     <input class="input" value="{{sender}}" bindinput="onSenderInput" placeholder="例如：九年级数学组 王老师" />
 
-    <view class="form-label">原始群消息</view>
+    <view class="form-label">原始消息</view>
     <textarea
       class="textarea message-textarea"
       value="{{rawMessage}}"
       bindinput="onMessageInput"
-      placeholder="粘贴微信群/服务群里的教师反馈内容"
+      placeholder="粘贴教师反馈内容"
     />
   </view>
 
   <view class="section action-row">
     <view class="btn btn-secondary" bindtap="pasteSample">填入示例</view>
-    <view class="btn" bindtap="recognizeDraft">识别工单</view>
+    <view class="btn" bindtap="recognizeRemoteDraft">识别工单</view>
   </view>
 
   <view class="section" wx:if="{{draft}}">

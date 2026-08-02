@@ -25,7 +25,7 @@
 
   <view class="section">
     <view class="grid-2">
-      <view class="btn" bindtap="createService">新建服务记录</view>
+      <view class="btn" bindtap="createService">记服务日报</view>
       <view class="btn btn-secondary" bindtap="assessHealth">健康度评估</view>
       <view class="btn btn-secondary" bindtap="createDelivery">资料配送</view>
     </view>
